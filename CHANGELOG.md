@@ -1,3 +1,11 @@
+## 0.1.38 - 2026-12-03
+
+The game now watches its own memory and frees graphics memory before it runs short, and crash reports say more about what happened.
+
+- SimGolf Remastered is a 32-bit program, so it has 2 GB of memory space, and the graphics driver uses part of that space too. The game now checks every two seconds how much is free, and when it gets low it shrinks its cache of upscaled art so the driver has room. A crash report on Intel graphics showed the driver failing after that space ran out. Reported on GitHub (#112).
+- On integrated graphics (chips that share the PC's main memory), the upscaled-art cache is capped at 256 MB from the start.
+- golf.log now names your graphics card and its driver version. Crash and freeze reports add the game version, the part of the game that stopped, and how much memory space was left.
+
 ## 0.1.37 - 2026-11-12
 
 The land-sale map shows each tract in the right place again.

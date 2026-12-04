@@ -18,7 +18,7 @@ it on your PC and nothing from it ever leaves your computer.
 
 [Download for Windows](https://github.com/finalpantasy/simgolf-mod/releases/latest) | [Installation help](INSTALL.md)
 
-Version **0.1.37** fixes the land-sale map, which showed some tracts in each other's places, and restores your character's work-area ring on the staff map. It keeps everything from 0.1.36, including the snapshot popup and VIP face fixes. See the [changelog](CHANGELOG.md) for details.
+Version **0.1.38** frees graphics memory before the game's 2 GB memory space runs out, after a crash report on Intel graphics, and adds your graphics card, driver and free memory to golf.log and crash reports. It keeps everything from 0.1.37, including the land-sale map fix. See the [changelog](CHANGELOG.md) for details.
 
 ## New features and improvements over vanilla
 

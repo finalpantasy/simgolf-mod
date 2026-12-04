@@ -61,6 +61,14 @@ void hd_art_read_store(void);   // the mods store's art.* keys (hd_native.c's re
 // when textures arrived; returns 1 when that changed the cut masks.
 void hd_art_take(void);
 int hd_art_prepare(SDL_Renderer *r, int new_frame);
+// Issue 112. Render thread, after the renderer is (re)created: 1 when the GPU
+// keeps textures in system memory (integrated), which caps the art texture
+// budget at 256 MB.
+void hd_art_set_shared_memory_gpu(int shares);
+// Render thread, every frame: about every 2 s, measures the free address
+// space of this 32-bit process and caps the art texture budget when it runs
+// low (address_space.h), evicting down to the new cap.
+void hd_art_memory_watch(double now_ms);
 // 1: canvas pixel i belongs to a drawn hi-res sprite of that list
 // (hd_native.c cuts it out of golf's layer). NULL: none.
 const uint8_t *hd_art_cut_mask(int which);

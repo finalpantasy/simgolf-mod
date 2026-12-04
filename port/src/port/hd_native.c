@@ -89,6 +89,7 @@
 #include "port/legacy_text_native.h"
 #include "port/graphics_reset.h"
 #include "port/graphics_device.h"
+#include "port/graphics_adapter.h"
 #include "port/ui/ui_course_map.h"
 #include "port/hd_present_policy.h"
 #include "port/dialogs_frosted.h"
@@ -527,12 +528,34 @@ static void fill(Rt *t, Layer *L, int mode, LONG serial) {
   L->serial = serial;
 }
 
+// Issue 112: name the GPU and driver in golf.log, and give an integrated GPU
+// (textures in system memory mapped into this 32-bit process) a smaller art
+// texture budget. Logged once per adapter, not on every device recovery.
+static void describe_adapter(SDL_Renderer *r) {
+  static char last[160];
+  GraphicsAdapter a;
+  if (!graphics_adapter_describe(r, &a)) {
+    hd_art_set_shared_memory_gpu(0);
+    return;
+  }
+  hd_art_set_shared_memory_gpu(a.shares_memory);
+  char key[160];
+  snprintf(key, sizeof key, "%s|%s", a.name, a.driver);
+  if (!strcmp(key, last)) return;
+  snprintf(last, sizeof last, "%s", key);
+  fprintf(stderr, "hd: graphics adapter %s (vendor %04x device %04x), driver %s, %u MB dedicated, %u MB shared%s\n",
+          a.name, a.vendor, a.device, a.driver, a.dedicated_mb, a.shared_mb,
+          a.shares_memory ? "; integrated, art texture budget at most 256 MB" : "");
+}
+
 static SDL_Renderer *create_renderer(void) {
   Uint32 flags=SDL_RENDERER_ACCELERATED|SDL_RENDERER_TARGETTEXTURE|(g_cfg.vsync?SDL_RENDERER_PRESENTVSYNC:0);
   SDL_SetHint(SDL_HINT_RENDER_DRIVER,"direct3d11");
   SDL_Renderer *r=SDL_CreateRenderer(g_window,-1,flags);
   SDL_SetHint(SDL_HINT_RENDER_DRIVER,"");
-  return r?r:SDL_CreateRenderer(g_window,-1,flags);
+  if(!r)r=SDL_CreateRenderer(g_window,-1,flags);
+  if(r)describe_adapter(r);
+  return r;
 }
 
 static void discard_device_resources(Rt *t) {
@@ -1655,6 +1678,7 @@ static DWORD WINAPI render_main(void *arg) {
     PROF(0, upload(t, host_now_ms()));
     zoom_settle(t, host_now_ms());
     int art_ready = 0;
+    hd_art_memory_watch(host_now_ms());   // issue 112: shrink the art cache before the address space runs out
     PROF(1, art_ready = hd_art_prepare(t->r, 0));
     if (art_ready && t->shown_serial >= 0)   // textures the loader finished for the frame shown
       PROF(2, fill_art(t, t->shown_serial));

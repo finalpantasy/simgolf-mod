@@ -87,6 +87,7 @@ static volatile LONG g_alpha_edges=1;
 static volatile LONG g_decode_queue_mb=32;
 static volatile LONG g_sprite_lod=1;
 #include "port/hd_art_lod.h"
+#include "port/address_space.h"
 
 // HD is the default (card task-71, the maintainer 2026-10-10: "i want the game to be in hd, not pixelized"); scripted
 // runs set SIMGOLF_ART_DEFAULT=original so their pictures stay the plain build's.
@@ -260,10 +261,21 @@ static int g_fhash_n;
 static char g_clubhouse_dir[MAX_PATH];
 static int g_clubhouse_active;
 
+static volatile LONG g_shared_gpu;     // issue 112: integrated GPU (graphics_adapter.h)
+static volatile LONG g_memory_cap_mb;  // issue 112: cap while address space is low, 0 none
+
 static int texture_budget_mb(void) {
   // D3D keeps additional staging copies in this 32-bit process. Leave room
   // for the game, decoder and upload queue when the animated overlay is used.
-  return g_clubhouse_active && g_cache_mb > 256 ? 256 : g_cache_mb;
+  int mb = g_clubhouse_active && g_cache_mb > 256 ? 256 : g_cache_mb;
+  // An integrated GPU maps texture memory into the same 2 GB.
+  if (InterlockedCompareExchange(&g_shared_gpu, 0, 0) && mb > 256) mb = 256;
+  int cap = (int)InterlockedCompareExchange(&g_memory_cap_mb, 0, 0);
+  return cap && mb > cap ? cap : mb;
+}
+
+void hd_art_set_shared_memory_gpu(int shares) {
+  InterlockedExchange(&g_shared_gpu, shares != 0);
 }
 static void normalize(const char *in, char *out, size_t n);
 
@@ -2504,6 +2516,32 @@ static void tex_evict(void) {
     if (!old || old->used + 2 >= g_tick) break;
     tex_drop(old);
   }
+}
+
+void hd_art_memory_watch(double now_ms) {
+  static double next;
+  static int logs;
+  if (now_ms < next) return;
+  next = now_ms + 2000;
+  double t0 = host_now_ms();
+  AddressSpace s = address_space_scan();
+  double scan_ms = host_now_ms() - t0;
+  unsigned free_mb = (unsigned)(s.free >> 20), largest_mb = (unsigned)(s.largest >> 20);
+  int old = (int)InterlockedCompareExchange(&g_memory_cap_mb, 0, 0);
+  int cap = address_space_texture_cap(free_mb, old);
+  if (!logs) {
+    logs++;
+    fprintf(stderr, "memory: %u MB of address space free, largest block %u MB (%u regions, %.2f ms scan)\n",
+            free_mb, largest_mb, s.regions, scan_ms);
+  }
+  if (cap == old) return;
+  InterlockedExchange(&g_memory_cap_mb, cap);
+  size_t before = g_tex_bytes;
+  if (g_tex) tex_evict();
+  if (logs++ < 60)
+    fprintf(stderr, "memory: %u MB of address space free, largest block %u MB; art texture budget %s %d MB, "
+            "released %.1f MB, %.1f MB held\n", free_mb, largest_mb, cap ? "capped at" : "back to",
+            texture_budget_mb(), (before - g_tex_bytes) / 1048576.0, g_tex_bytes / 1048576.0);
 }
 
 static void recover_visible(void) {

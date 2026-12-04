@@ -193,8 +193,28 @@ static LONG WINAPI on_wild_access(EXCEPTION_POINTERS *ep) {
   return EXCEPTION_CONTINUE_EXECUTION;
 }
 
+// Issue 112: the report named neither the version nor the thread. Appended
+// after the record, which is complete on its own.
+extern DWORD g_hd_render_thread_id;  // hd_native.c
+static void append_record_context(const char *suffix, DWORD thread) {
+  char path[MAX_PATH + 32], line[256];
+  snprintf(path, sizeof path, "%s%s", g_log_path, suffix);
+  HANDLE f = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+  if (f == INVALID_HANDLE_VALUE) return;
+  const char *role = thread == g_game_thread_id ? "game"
+                   : thread && thread == g_hd_render_thread_id ? "render (graphics)"
+                   : "other (loader, driver or Windows)";
+  int k = snprintf(line, sizeof line, "version %s (port build %s %s)\r\nthread %lu: %s\r\n",
+                   SIMGOLF_VERSION, __DATE__, __TIME__, thread, role);
+  DWORD written;
+  WriteFile(f, line, k, &written, NULL);
+  FlushFileBuffers(f);
+  CloseHandle(f);
+}
+
 static LONG WINAPI on_crash(EXCEPTION_POINTERS *ep) {
   host_write_crash_record(g_log_path, ep);
+  append_record_context(".crash.txt", GetCurrentThreadId());
   EXCEPTION_RECORD *er = ep->ExceptionRecord;
   fprintf(stderr, "crash: exception %08lx at %08x", er->ExceptionCode, (unsigned)(uintptr_t)er->ExceptionAddress);
   if (er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2)
@@ -370,6 +390,7 @@ static void freeze_report(const char *why, HANDLE game, unsigned yields, unsigne
     freeze_samples(f, "render", rs, rn);
     FlushFileBuffers(f);
     CloseHandle(f);
+    append_record_context(".freeze.txt", g_game_thread_id);
   }
   // Last: stderr's lock may belong to the stuck thread. The file is complete.
   fprintf(stderr, "freeze: %s; details in %s\n", why, path);
@@ -431,7 +452,7 @@ int host_main(int argc, char **argv, int (*game_main)(void)) {
   if (slash) *slash = 0;
   SetCurrentDirectoryA(g_exe_dir);   // relative paths in golf.ini (game=, mods_dir=, ...) mean "next to golf.exe"
   open_log(log_arg);
-  fprintf(stderr, "SimGolf native (port build %s %s)\n", __DATE__, __TIME__);
+  fprintf(stderr, "SimGolf native %s (port build %s %s)\n", SIMGOLF_VERSION, __DATE__, __TIME__);
   if (getenv("SIMGOLF_RELAUNCHED")) fprintf(stderr, "host: relaunched with the image ranges reserved\n");
   if (!committed) {
     for (unsigned i = 0; i < NRANGES; i++) {

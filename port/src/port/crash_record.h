@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <tlhelp32.h>
+#include "port/address_space.h"
 
 // Independent of stdout/stderr: a GUI launch can lack usable CRT streams.
 // Keep exception breadcrumbs even if stream redirection failed or was closed.
@@ -60,6 +61,12 @@ static int host_write_thread_record(const char *log_path, const char *suffix, EX
     }
   }
 #endif
+  // Issue 112: an out-of-memory process can fail inside a driver. Record the
+  // free address space before the module snapshot, which then fails too.
+  AddressSpace space = address_space_scan();
+  n = snprintf(line, sizeof line, "address space free %lu MB, largest block %lu MB, %u regions\r\n",
+               (unsigned long)(space.free >> 20), (unsigned long)(space.largest >> 20), space.regions);
+  ok = WriteFile(f, line, n, &written, NULL) && written == (DWORD)n && ok;
   // Driver/Windows faults are outside the fixed game image. Record the
   // loaded image ranges so an ASLR address and stack can identify the DLL.
   // Use only basenames: installation and user directory names are irrelevant.
