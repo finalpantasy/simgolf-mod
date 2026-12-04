@@ -1,0 +1,25 @@
+[package]
+name = "sgctl"
+version = "0.1.0"
+edition = "2021"
+description = "Drive and edit a live SimGolf Remastered game through its bridge: CLI, scenario scripts and an MCP server"
+publish = false
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+png = "0.17"
+regex-lite = "0.1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Graphics_Gdi",
+  "Win32_System_Threading",
+  "Win32_System_JobObjects",
+  "Win32_System_StationsAndDesktops", "Win32_System_Console",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
