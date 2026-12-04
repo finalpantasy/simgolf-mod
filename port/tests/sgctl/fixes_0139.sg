@@ -1,0 +1,28 @@
+# 0.1.39 upstream fixes, checked on a live game.
+#   sgctl run port/tests/sgctl/fixes_0139.sg exe=build/release/golf.exe [game=FOLDER] [save=NAME] [continue=1]
+# The save needs female golfers in slots 3 and 4 (the default &AutoSave1 test save has them).
+launch exe=${exe} game=${game:} save=${save:&AutoSave1} minutes=6 mods="[gameplay]\ngolfers_return=1\ngolfers_return_chance=100"
+
+# 1. Championship results file: Type= and FunRating= hold real values (simgolf-web fix).
+call 0x431fa0 "str:Saved Games\champ139.srf"
+expect file:"Saved Games/champ139.srf" re ^Type=\w+\r?$
+expect file:"Saved Games/champ139.srf" re ^FunRating=\d{1,4}\r?$
+
+# 2. Move/Eject on female golfers keeps the game running (simgolf-web fix). A smoke check:
+#    0.1.38 crashed only when a stale stack value was 4 or 9, so it can pass there too.
+expect golfer[3].male == 0
+eject 3
+expect last.alive == 1
+eject 4
+expect last.alive == 1
+
+# 3. Golfers who quit come back (new option; chance 100% here). Profile 18 quits,
+#    19 quits and resigns; after the month change both are back, 19 as a visitor.
+ban 18
+ban 19 resign=1
+month
+expect member[18].gone == 0
+expect member[19].gone == 0
+expect member[18].level == 1
+expect member[19].level == 0
+expect log contains golfer profile 18 returns

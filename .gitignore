@@ -33,3 +33,4 @@ evidence/task-60/*/faces/
 
 # genpatch build output
 tools/genpatch/target/
+tools/sgctl/target/
