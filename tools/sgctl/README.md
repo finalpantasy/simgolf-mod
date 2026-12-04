@@ -30,7 +30,8 @@ symbols`), so the tool, the debug overlay and the RE notes use the same names.
 
 ## Instances
 
-Each game gets a folder `build/sgctl/<id>` (s1, s2, ...): its own user folder,
+Each game gets a folder `build/sgctl/<id>` (s1, s2, ...; `%LOCALAPPDATA%\sgctl` when sgctl
+runs outside a checkout, `SGCTL_HOME` to override): its own user folder,
 mods.ini, golf.log and screenshots. The last one launched is current; `-i ID`
 or `use ID` picks another. A game is ended after `minutes=` (default 10). `stop`
 asks it to quit and then ends it by PID. sgctl never kills by image name.

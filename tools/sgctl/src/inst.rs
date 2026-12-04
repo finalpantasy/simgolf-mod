@@ -40,7 +40,16 @@ pub fn repo_root() -> PathBuf {
 }
 
 pub fn home(repo: &Path) -> PathBuf {
-    std::env::var("SGCTL_HOME").map(PathBuf::from).unwrap_or_else(|_| repo.join("build").join("sgctl"))
+    if let Ok(h) = std::env::var("SGCTL_HOME") {
+        return PathBuf::from(h);
+    }
+    if repo.join("port/src/port/bridge.c").exists() {
+        return repo.join("build").join("sgctl");
+    }
+    // Run outside a checkout (an MCP server started from another folder): keep
+    // instances out of that folder.
+    let base = std::env::var("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|_| std::env::temp_dir());
+    base.join("sgctl")
 }
 
 pub fn info_path(home: &Path, id: &str) -> PathBuf {
