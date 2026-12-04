@@ -1,0 +1,16 @@
+{
+ "comment": "0.1.39: original-game bugs listed by OpenSG (crspytopgn/opensgolf docs/FIXES.md, GPL-2.0: only their descriptions and addresses were used; these patches are written from our own decompile). (1) FUN_0040f190: the Play-vs-pro challenger's stake byte is level*16+7, so at the 16th match (level 16) it wraps to 7 and the result code (& 0xf0) sees no stake: the match paid nothing (OpenSG #181). The byte is clamped to level 15; the money still uses the full level at [0x59b730]. (2) FUN_0040f5c0: painting over a tee tile that still carries a hole number closed that hole and cleared its tee even when the tile was a stale one, not the hole's back or forward tee; fix_tee_is_hole_tee (golf/overrides.c, mods.ini [fixes] stale_tee=0 restores the original) now limits that to the hole's own tees. The tile's hole bits are still cleared as before. (3) FUN_00434350 (classic HUD tray): building upgrades were drawn locked one unlock too early (id + 6 < unlock - level); the draw now uses the same rule as the tray's own enable test and our frosted HUD (ui_rules.h ui_lot_enabled).",
+ "patches": {
+  "FUN_0040f190": [
+   ["(&DAT_005794d1)[iVar15] = cVar1 * '\\x10' + '\\a';", "(&DAT_005794d1)[iVar15] = (cVar1 > 15 ? 15 : cVar1) * '\\x10' + '\\a';"]
+  ],
+  "FUN_0040f5c0": [
+   ["          if (uStack_1228 != 0) {\n            if ((int)uStack_1228 < (int)DAT_005685f0) {", "          if (uStack_1228 != 0) {\n            if (fix_tee_is_hole_tee(uStack_1228,iStack_1234,iStack_122c)) {\n            if ((int)uStack_1228 < (int)DAT_005685f0) {"],
+   ["            *(undefined1 *)(&DAT_00575ab0 + uStack_1228 * 0x82) = 0;\n            if ((DAT_004c2848 != 1)", "            *(undefined1 *)(&DAT_00575ab0 + uStack_1228 * 0x82) = 0;\n            }\n            if ((DAT_004c2848 != 1)"]
+  ],
+  "FUN_00434350": [
+   ["if ((iVar9 + 6 < DAT_005a6364 - (&DAT_005a8c50)[iVar9]) && ((int)(&DAT_005a8c50)[iVar9] < 2)) {", "if ((iVar9 + 6 < DAT_005a6364) && ((int)(&DAT_005a8c50)[iVar9] < 2) && (((int)(&DAT_005a8c50)[iVar9] < 1) || (10 < (int)DAT_005685f0))) {"],
+   ["if (((iVar5 == iVar3) && (iVar5 + 6 < DAT_005a6364 - *piVar13)) && (*piVar13 < 2)) {", "if ((((iVar5 == iVar3) && (iVar5 + 6 < DAT_005a6364)) && (*piVar13 < 2)) && ((*piVar13 < 1) || (10 < (int)DAT_005685f0))) {"]
+  ]
+ }
+}

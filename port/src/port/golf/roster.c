@@ -363,3 +363,36 @@ void roster_save_tail(void) {
   roster_append_tables();
   fprintf(stderr,"roster: loaded SGRP 45 additional identities\n");
 }
+
+// 0.1.39: golfers who quit or resigned in a huff could never come back (the
+// arrival check rejects a profile whose membership byte +0x29 is 0xff). Once a
+// month (FUN_0040f5c0, before AutoSave2) each such regular gets a chance to
+// return: the ban byte is cleared, so they can arrive again as visitors (a
+// resigned member comes back as a visitor). The per-hole bytes keep their quit mark, so
+// the golfer still remembers the hole they left on. Idea from crspytopgn/opensgolf
+// (description only). [gameplay] golfers_return=0 turns it off;
+// golfers_return_chance is the monthly percent (default 25).
+static unsigned return_hash(unsigned a, unsigned b) {
+  unsigned h = a * 0x9e3779b1u ^ (b + 0x7f4a7c15u) * 0x85ebca6bu;
+  h ^= h >> 15; h *= 0x2c1b3c6du; h ^= h >> 12; h *= 0x297a2d39u; h ^= h >> 15;
+  return h;
+}
+int roster_monthly_return(void) {
+  static int last_tick = -1;
+  int tick = *(int *)0x834170, back = 0;
+  if (tick == last_tick || !mods_get_int("gameplay.golfers_return", 1)) return 0;
+  last_tick = tick;
+  int chance = mods_get_int("gameplay.golfers_return_chance", 25);
+  if (chance <= 0) return 0;
+  initialize();
+  unsigned p = 1, n = roster_regular_count();
+  for (unsigned i = 0; i < n; i++, p = roster_next_regular(p)) {
+    if (!roster_profile_valid((int)p)) continue;
+    uint8_t *m = membership + p * MEMBER;
+    if (m[0x29] != 0xff || return_hash((unsigned)tick, p) % 100 >= (unsigned)chance) continue;
+    m[0x29] = 0;
+    back++;
+    fprintf(stderr, "roster: golfer profile %u returns (tick %d)\n", p, tick);
+  }
+  return back;
+}

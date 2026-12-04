@@ -34,5 +34,6 @@ void roster_save_tail(void);
 int roster_preflight_file(void *file, long body_end, long file_end, int course);
 int roster_pro_index(int character);
 int roster_celebrity_index(int character);
+int roster_monthly_return(void); // returns how many quit golfers came back this month
 
 #endif

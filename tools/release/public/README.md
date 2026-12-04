@@ -18,7 +18,7 @@ it on your PC and nothing from it ever leaves your computer.
 
 [Download for Windows](https://github.com/finalpantasy/simgolf-mod/releases/latest) | [Installation help](INSTALL.md)
 
-Version **0.1.38** frees graphics memory before the game's 2 GB memory space runs out, after a crash report on Intel graphics, and adds your graphics card, driver and free memory to golf.log and crash reports. It keeps everything from 0.1.37, including the land-sale map fix. See the [changelog](CHANGELOG.md) for details.
+Version **0.1.39** fixes two crashes (saving a course for a championship, and Move/Eject on female golfers), lets golfers who quit come back, and fixes three bugs from the original game. It keeps everything from 0.1.38, including the memory guard for Intel graphics. See the [changelog](CHANGELOG.md) for details.
 
 ## New features and improvements over vanilla
 

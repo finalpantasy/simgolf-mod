@@ -1,0 +1,9 @@
+{
+ "comment": "0.1.39 (from simgolf-web 91cef47, MIT, issue 10 there): Save Course for Championship (FUN_00431fa0, the .srf writer) printed 'Type=%s' and 'FunRating=%d' with no value, so fprintf read a garbage pointer and the game crashed. The original pushes the course-type name from the table at 0x4c3078 indexed by byte [0x5a34e0] & 3, and dword [0x59ae78] (checked against golf.exe's machine code: mov al,[0x5a34e0]; and eax,3; mov ecx,[eax*4+0x4c3078]; and mov ecx,[0x59ae78]).",
+ "patches": {
+  "FUN_00431fa0": [
+   ["crt_fprintf(iVar4,0x4c78e0);", "crt_fprintf(iVar4,0x4c78e0,*(uint *)(0x4c3078 + (*(unsigned char *)0x5a34e0 & 3) * 4));"],
+   ["crt_fprintf(iVar4,0x4c7894);", "crt_fprintf(iVar4,0x4c7894,*(int *)0x59ae78);"]
+  ]
+ }
+}

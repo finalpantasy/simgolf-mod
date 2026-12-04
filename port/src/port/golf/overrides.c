@@ -194,3 +194,16 @@ static uint32_t init_00474a80(ICALL_PARAMS) {
 void golf_register_overrides(void) {
   icall_register(0x00474a80, init_00474a80);
 }
+
+// 0.1.39: placing a tee switches the terrain tool to the green (port/tools/translate/golf.tee_green.json).
+int port_tee_placed;
+
+// 0.1.39 (golf.original_bugs.json): painting over a tee tile closes its hole only when the tile is
+// that hole's back tee (0x575ab8/0x575abc) or forward tee (0x575ac0/0x575ac4); a stale tee tile left
+// by a moved tee no longer closes a working hole. mods.ini [fixes] stale_tee=0 gives the original.
+int fix_tee_is_hole_tee(unsigned h, int x, int y) {
+  if (!mods_get_int("fixes.stale_tee", 1)) return 1;
+  uintptr_t rec = 0x575ab0 + (uintptr_t)h * 0x208;
+  return (x == *(int *)(rec + 8) && y == *(int *)(rec + 0xc)) ||
+         (x == *(int *)(rec + 0x10) && y == *(int *)(rec + 0x14));
+}

@@ -1,0 +1,9 @@
+# Translator patch files added after the Ghidra exports were lost (see
+# tools/genpatch). tools/build_native.sh and tools/release/package.sh apply
+# them to build/gen in place; a file's "gen_patches" (current generated text)
+# wins over its "patches" (decompiler text, for a future regeneration).
+golf.championship_save.json
+golf.eject_female.json
+golf.tee_green.json
+golf.original_bugs.json
+golf.golfers_return.json

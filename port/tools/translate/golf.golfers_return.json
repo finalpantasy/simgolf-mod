@@ -1,0 +1,8 @@
+{
+ "comment": "0.1.39: FUN_0040f5c0 month block: golfers who quit (membership +0x29 = 0xff) never came back. roster_monthly_return (golf/roster.c) gives each a monthly chance to return before AutoSave2 writes the month's save. Idea from crspytopgn/opensgolf (description only). [gameplay] golfers_return=0 restores the original.",
+ "patches": {
+  "FUN_0040f5c0": [
+   ["FUN_0040b4a0(s__AutoSave2_004c642c);", "roster_monthly_return();\n        FUN_0040b4a0(s__AutoSave2_004c642c);"]
+  ]
+ }
+}

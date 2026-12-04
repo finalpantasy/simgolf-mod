@@ -10,6 +10,7 @@ VER=${1:-$(cat tools/release/VERSION)}
 N=build/release
 . tools/env.sh
 [ -f build/gen/golf/golf_protos.h ] || { echo "build/gen missing: run tools/translate_gen.sh"; exit 3; }
+tools/gen_patches.sh
 (cd port && cmake --preset release >/dev/null) && cmake --build build/release | tail -1
 for f in golf.exe SDL2.dll sgsetup.exe sgupdate.exe jgld-nops.json; do [ -f "$N/$f" ] || { echo "missing $N/$f: run tools/build_native.sh"; exit 3; }; done
 OUT=dist/release

@@ -1,0 +1,15 @@
+{
+ "comment": "0.1.39 (from simgolf-web e3ef8a7/91cef47, MIT, issue 13 there): after a tee is placed (FUN_0040f5c0's tee branch) the terrain tool switches to the green (DAT_004c2848 = 1), the next step of building a hole. port_tee_placed is defined in port/src/port/golf/overrides.c. 'gen_patches' is the same change written against the current build/gen, where grid.py has already turned '* 0x32' into '* MAP_W' (tools/genpatch).",
+ "patches": {
+  "FUN_0040f5c0": [
+   ["(&DAT_0053caf0)[iStack_122c + iStack_1234 * 0x32] = uVar3;\n      if ((uVar24 & 0x40) == 0) {", "(&DAT_0053caf0)[iStack_122c + iStack_1234 * 0x32] = uVar3;\n      port_tee_placed = 1;\n      if ((uVar24 & 0x40) == 0) {"],
+   ["LAB_00420a9f:\n  FUN_0042f2c0();", "LAB_00420a9f:\n  if (port_tee_placed) { port_tee_placed = 0; *(int *)0x4c2848 = 1; }\n  FUN_0042f2c0();"]
+  ]
+ },
+ "gen_patches": {
+  "FUN_0040f5c0": [
+   ["(&DAT_0053caf0)[iStack_122c + iStack_1234 * MAP_W] = uVar3;\n      if ((uVar24 & 0x40) == 0) {", "(&DAT_0053caf0)[iStack_122c + iStack_1234 * MAP_W] = uVar3;\n      port_tee_placed = 1;\n      if ((uVar24 & 0x40) == 0) {"],
+   ["LAB_00420a9f:\n  FUN_0042f2c0();", "LAB_00420a9f:\n  if (port_tee_placed) { port_tee_placed = 0; *(int *)0x4c2848 = 1; }\n  FUN_0042f2c0();"]
+  ]
+ }
+}

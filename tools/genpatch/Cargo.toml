@@ -1,0 +1,12 @@
+[package]
+name = "genpatch"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Applies translator patch files (port/tools/translate/golf.*.json) to an existing build/gen"
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = 3

@@ -228,6 +228,11 @@ void port_debug4(const char *what, uint32_t a, uint32_t b, uint32_t c, uint32_t 
 // Ring buffer of the last translated functions entered (port_trace_dump()).
 extern uint32_t port_trace_buf[1024];
 extern uint32_t port_trace_pos;
+// 0.1.39: set by the tee branch of FUN_0040f5c0 (port/tools/translate/golf.tee_green.json),
+// defined in golf/overrides.c; the end of that function switches the terrain tool to the green.
+extern int port_tee_placed;
+// 0.1.39: 1 if (x,y) is hole h's back or forward tee (golf/overrides.c, golf.original_bugs.json).
+int fix_tee_is_hole_tee(unsigned h, int x, int y);
 // Up to three functions port code wants to count entries of (camera_input.c:
 // the course frame, modal waits, text entry), set at run time. Counters can't
 // be overwritten like the ring, which a busy frame fills many times over.

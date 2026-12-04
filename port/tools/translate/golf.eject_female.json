@@ -1,0 +1,8 @@
+{
+ "comment": "0.1.39 (from simgolf-web e3ef8a7, MIT, issue 9 there): Move/Eject on a female golfer (FUN_004038f0) picks the flying animation from local_20, which only the male branch sets, so a female golfer used a stale stack value. FUN_00467130 clamps it to 0..9, and the frame counts at 0x53f460 are 0 for animations 4 and 9 (read at run time), so 'random % frames' divided by zero. Female golfers now use animation 5, as in simgolf-web.",
+ "patches": {
+  "FUN_004038f0": [
+   ["iVar4 = FUN_00467130(local_20,0,9);", "iVar4 = FUN_00467130(uVar3 != 0 ? local_20 : 5,0,9);"]
+  ]
+ }
+}

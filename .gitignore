@@ -30,3 +30,6 @@ evidence/task-117/*cleanup.json
 
 # task-60: original game sprites written by SIMGOLF_FACES_DUMP (never commit game art)
 evidence/task-60/*/faces/
+
+# genpatch build output
+tools/genpatch/target/

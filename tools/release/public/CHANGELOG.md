@@ -1,3 +1,16 @@
+## 0.1.39 - 2026-12-04
+
+Two crash fixes, and golfers who quit can come back.
+
+- Fixes a crash when saving a course for a championship. The saved file also gets the course type and fun rating, which were missing. Fix from simgolf-web (RichardAtCT/simgolf-web, MIT).
+- Move/Eject no longer crashes on female golfers (also from simgolf-web).
+- Placing a tee now switches the terrain tool to the green, since the green is the next thing you build for a hole, the way simgolf-web does it.
+- A golfer who quits or resigns in a huff no longer stays away for good: each month, each one has a 1 in 4 chance to come back as a visitor. Turn it off under Options > Gameplay > Golfers who quit come back. Idea from OpenSG (crspytopgn/opensgolf).
+- Original-game bugs listed by OpenSG, fixed in our code:
+  - The 16th match against a pro paid nothing; it now pays.
+  - Painting over a leftover tee tile could close a hole and remove its tee, even when that tile was not one of the hole's two tees. Only the hole's own back and forward tees count now.
+  - Classic interface: building upgrades stayed grayed out one unlock too long.
+
 ## 0.1.38 - 2026-12-03
 
 The game now watches its own memory and frees graphics memory before it runs short, and crash reports say more about what happened.
