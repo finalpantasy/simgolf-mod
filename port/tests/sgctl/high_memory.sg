@@ -1,0 +1,27 @@
+# Large-address check (issue 112): the game with its stack and new heap blocks
+# above 2 GB. With env="SIMGOLF_HIGH_MEMORY_TEST=1" every free range below 2 GB
+# is reserved before the game thread starts; without it this is the baseline.
+#   sgctl run port/tests/sgctl/high_memory.sg exe=build/release/golf.exe [game=FOLDER] [env=SIMGOLF_HIGH_MEMORY_TEST=1 stack="stack at 8"] [out=DIR]
+launch exe=${exe} game=${game:} save=${save:&AutoSave1} minutes=9 env=${env:SIMGOLF_HIGH_MEMORY_TEST=0}
+expect log contains ${stack:SimGolf native}
+shot ${out:.}/hm_loaded.png
+advance months=2
+expect count:golfer > 0
+save hm_roundtrip
+expect file:"Saved Games/hm_roundtrip.sve" exists
+shot ${out:.}/hm_played.png
+expect log !contains crash:
+stop
+
+launch exe=${exe} game=${game:} newgame=sandbox minutes=5 env=${env:SIMGOLF_HIGH_MEMORY_TEST=0}
+expect log contains ${stack:SimGolf native}
+advance days=5
+shot ${out:.}/hm_sandbox.png
+expect log !contains crash:
+stop
+
+launch exe=${exe} game=${game:} newgame=medium minutes=5 env=${env:SIMGOLF_HIGH_MEMORY_TEST=0}
+expect log contains ${stack:SimGolf native}
+advance days=5
+shot ${out:.}/hm_medium.png
+expect log !contains crash:

@@ -37,6 +37,18 @@ static double U2D_(uint32_t lo, uint32_t hi) {
 
 // ------------------------------------------------------------------ memory
 
+// golf.exe is large-address aware (issue 112), so a block can sit above 2 GB
+// once the space below is used up. Logged once: a crash after this line points
+// at code that treats such an address as negative.
+static nu note_high(void *p) {
+  static volatile long logged;
+  if ((uintptr_t)p >= 0x80000000u && !logged) {
+    logged = 1;
+    fprintf(stderr, "memory: game heap block at %08x, above 2 GB\n", (unsigned)(uintptr_t)p);
+  }
+  return U(p);
+}
+
 void crt_free(nu p) { free(P(p)); }
 void crt_free_dbg(nu p, nu type) { (void)type; free(P(p)); }
 nu crt_malloc(nu n) {
@@ -45,14 +57,14 @@ nu crt_malloc(nu n) {
     port_trace_dump(48);
     port_backtrace();
   }
-  return U(malloc(n ? n : 1));
+  return note_high(malloc(n ? n : 1));
 }
 nu crt_realloc(nu p, nu n) {
   if (!p) return crt_malloc(n);
   if (!n) { free(P(p)); return 0; }
-  return U(realloc(P(p), n));
+  return note_high(realloc(P(p), n));
 }
-nu crt_calloc(nu n, nu size) { return U(calloc(n ? n : 1, size ? size : 1)); }
+nu crt_calloc(nu n, nu size) { return note_high(calloc(n ? n : 1, size ? size : 1)); }
 
 void crt_exit(nu code) {
   fprintf(stderr, "game called exit(%u)\n", code);

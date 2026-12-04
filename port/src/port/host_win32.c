@@ -174,6 +174,42 @@ static int relaunch_reserved(void) {
 static DWORD g_game_thread_id;
 static volatile LONG g_wild_pages;
 
+// Memory test (SIMGOLF_HIGH_MEMORY_TEST=1). golf.exe is large-address aware,
+// so on 64-bit Windows it has 4 GB. This reserves every free range below 2 GB
+// before the game thread starts: its stack, SDL, the graphics driver and new
+// heap blocks then sit above 2 GB, where an address has the top bit set. It
+// checks that the game and the port cope with such addresses. Wild accesses
+// into these reservations still get zero pages, as in free space.
+static struct { uintptr_t base, end; } g_test_low[256];
+static unsigned g_test_low_n;
+
+static int in_test_low(uintptr_t a) {
+  for (unsigned i = 0; i < g_test_low_n; i++)
+    if (a >= g_test_low[i].base && a < g_test_low[i].end) return 1;
+  return 0;
+}
+
+static void reserve_low_for_test(void) {
+  uintptr_t p = 0x10000, total = 0;
+  while (p < 0x80000000u && g_test_low_n < sizeof g_test_low / sizeof g_test_low[0]) {
+    MEMORY_BASIC_INFORMATION mi;
+    if (!VirtualQuery((void *)p, &mi, sizeof mi)) break;
+    uintptr_t base = (uintptr_t)mi.BaseAddress, end = base + mi.RegionSize;
+    if (end > 0x80000000u) end = 0x80000000u;
+    if (mi.State == MEM_FREE) {
+      uintptr_t a = (base + 0xffff) & ~(uintptr_t)0xffff;
+      if (a < end && VirtualAlloc((void *)a, end - a, MEM_RESERVE, PAGE_NOACCESS)) {
+        g_test_low[g_test_low_n].base = a;
+        g_test_low[g_test_low_n++].end = end;
+        total += end - a;
+      }
+    }
+    p = base + mi.RegionSize;
+  }
+  fprintf(stderr, "memory test: reserved %u MB below 2 GB in %u ranges; new allocations go above 2 GB\n",
+          (unsigned)(total >> 20), g_test_low_n);
+}
+
 static LONG WINAPI on_wild_access(EXCEPTION_POINTERS *ep) {
   EXCEPTION_RECORD *er = ep->ExceptionRecord;
   if (er->ExceptionCode != EXCEPTION_ACCESS_VIOLATION || er->NumberParameters < 2) return EXCEPTION_CONTINUE_SEARCH;
@@ -181,9 +217,15 @@ static LONG WINAPI on_wild_access(EXCEPTION_POINTERS *ep) {
   uintptr_t addr = er->ExceptionInformation[1];
   if (er->ExceptionInformation[0] == 8 || addr < 0x10000 || addr >= 0x7fff0000u) return EXCEPTION_CONTINUE_SEARCH;
   MEMORY_BASIC_INFORMATION mi;
-  if (!VirtualQuery((void *)addr, &mi, sizeof mi) || mi.State != MEM_FREE) return EXCEPTION_CONTINUE_SEARCH;
-  void *page = (void *)(addr & ~(uintptr_t)0xffff);   // allocation granularity
-  if (!VirtualAlloc(page, 0x10000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE)) return EXCEPTION_CONTINUE_SEARCH;
+  if (!VirtualQuery((void *)addr, &mi, sizeof mi)) return EXCEPTION_CONTINUE_SEARCH;
+  if (mi.State == MEM_RESERVE && in_test_low(addr)) {
+    if (!VirtualAlloc((void *)(addr & ~(uintptr_t)0xfff), 0x1000, MEM_COMMIT, PAGE_READWRITE))
+      return EXCEPTION_CONTINUE_SEARCH;
+  } else if (mi.State != MEM_FREE) {
+    return EXCEPTION_CONTINUE_SEARCH;
+  } else if (!VirtualAlloc((void *)(addr & ~(uintptr_t)0xffff), 0x10000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE)) {
+    return EXCEPTION_CONTINUE_SEARCH;   // 64 KB: the allocation granularity
+  }
   LONG n = InterlockedIncrement(&g_wild_pages);
   if (n <= 32) {
     fprintf(stderr, "memory: the game %s unmapped %08x (code %08x); zero page committed as in the browser build\n",
@@ -297,6 +339,7 @@ static void open_log(const char *arg) {
 static DWORD WINAPI game_thread(void *arg) {
   (void)arg;
   g_game_thread_id = GetCurrentThreadId();
+  if (g_test_low_n) fprintf(stderr, "memory test: game thread stack at %08x\n", (unsigned)(uintptr_t)&arg);
   host_exit(g_game_main());
 }
 
@@ -463,6 +506,10 @@ int host_main(int argc, char **argv, int (*game_main)(void)) {
     host_fatal("the game's memory ranges are in use");
   }
   fprintf(stderr, "host: image ranges committed (golf 00400000, jgld 10000000)\n");
+  SYSTEM_INFO si;
+  GetSystemInfo(&si);
+  fprintf(stderr, "host: address space %u MB (large-address aware; 4096 on 64-bit Windows)\n",
+          (unsigned)(((uintptr_t)si.lpMaximumApplicationAddress >> 20) + 1));
 
   read_ini();
   pick_game_dir(game_arg);
@@ -485,6 +532,8 @@ int host_main(int argc, char **argv, int (*game_main)(void)) {
   timeBeginPeriod(1);   // Sleep(1) sleeps 1 ms, not a 15.6 ms tick
   SetUnhandledExceptionFilter(on_crash);
   AddVectoredExceptionHandler(1, on_wild_access);
+  const char *hm = getenv("SIMGOLF_HIGH_MEMORY_TEST");
+  if (hm && *hm == '1') reserve_low_for_test();
   HANDLE t = CreateThread(NULL, 64u << 20, game_thread, NULL, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
   if (!t) host_fatal("cannot start the game thread");
   watch_game(t);

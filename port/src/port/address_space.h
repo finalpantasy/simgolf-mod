@@ -1,8 +1,9 @@
-// Free address space of this process (issue 112). golf.exe is 32-bit and not
-// large-address aware (cmake/native.cmake), so the game, SDL and the graphics
-// driver share 2 GB. On integrated GPUs the driver maps texture memory into
-// that same range; when it runs out, drivers fail inside their own allocation
-// paths (issue 112: Intel igd10umt32xe.dll, null read while unwinding).
+// Free address space of this process (issue 112). golf.exe is 32-bit; until
+// 0.1.39 it was not large-address aware and the game, SDL and the graphics
+// driver shared 2 GB. Since 0.1.40 it is (cmake/native.cmake): 4 GB on 64-bit
+// Windows, 2 GB on 32-bit Windows. On integrated GPUs the driver maps texture
+// memory into this same space; when it runs out, drivers fail inside their own
+// allocation paths (issue 112: Intel igd10umt32xe.dll, null read while unwinding).
 // address_space_scan: VirtualQuery only, no allocation, so the crash record
 // can call it too. address_space_texture_cap: the HD art texture budget cap
 // for the free space measured, 0 = no cap.

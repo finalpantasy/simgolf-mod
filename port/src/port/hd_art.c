@@ -268,7 +268,7 @@ static int texture_budget_mb(void) {
   // D3D keeps additional staging copies in this 32-bit process. Leave room
   // for the game, decoder and upload queue when the animated overlay is used.
   int mb = g_clubhouse_active && g_cache_mb > 256 ? 256 : g_cache_mb;
-  // An integrated GPU maps texture memory into the same 2 GB.
+  // An integrated GPU maps texture memory into this process's address space.
   if (InterlockedCompareExchange(&g_shared_gpu, 0, 0) && mb > 256) mb = 256;
   int cap = (int)InterlockedCompareExchange(&g_memory_cap_mb, 0, 0);
   return cap && mb > cap ? cap : mb;

@@ -157,9 +157,9 @@ set_source_files_properties(${SIMGOLF_GEN_SRC} ${SIMGOLF_GOLF_OVERRIDES} ${SIMGO
 
 # Link: the exe sits at 0x60000000, away from the images at 0x00400000 and
 # 0x10000000 (host_win32.c); SDL2.dll loads on first use, after the ranges are
-# committed. No large-address awareness: the game compares pointers as signed
-# ints, so every address must stay below 2 GB.
-target_link_options(golf PRIVATE /BASE:0x60000000 /DYNAMICBASE:NO /LARGEADDRESSAWARE:NO
+# committed. Large-address aware (4 GB on 64-bit Windows, issue 112): the
+# graphics driver can use the space above 2 GB. SIMGOLF_HIGH_MEMORY_TEST=1 tests it.
+target_link_options(golf PRIVATE /BASE:0x60000000 /DYNAMICBASE:NO /LARGEADDRESSAWARE
   /ENTRY:mainCRTStartup /DELAYLOAD:SDL2.dll /DEBUG /OPT:REF /OPT:ICF)
 target_link_libraries(golf PRIVATE "${SIMGOLF_SDL2}/lib/x86/SDL2.lib" delayimp.lib winmm.lib user32.lib ws2_32.lib windowscodecs.lib ole32.lib uuid.lib)
 
