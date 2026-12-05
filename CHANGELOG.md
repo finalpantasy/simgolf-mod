@@ -1,3 +1,9 @@
+## 0.1.40 - 2026-12-05
+
+More room for graphics. SimGolf Remastered can now use up to 4 GB of address space on 64-bit Windows.
+
+- The extra address space gives graphics drivers more room and addresses the crash reported on Intel Arc graphics in #112. The game remains a 32-bit application.
+
 ## 0.1.39 - 2026-12-04
 
 Two crash fixes, and golfers who quit can come back.
