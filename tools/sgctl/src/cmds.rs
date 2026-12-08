@@ -63,6 +63,8 @@ pub const SPECS: &[Spec] = &[
     Spec { name: "diff", usage: "diff <a.json> [b.json|live]", about: "Field-by-field changes between two snapshots (or a snapshot and the live game)." },
     Spec { name: "expect", usage: "expect <ref> <op> <value>", about: "Check a value; fails the script if false. ref: state.NAME, TABLE[i].FIELD, last.KEY, file:PATH (op line: glob per line, * and ?), count:TABLE. ops: == != < <= > >= contains; for file: and log also line (glob), re (regex per line), !line, !re, !contains." },
     Spec { name: "run", usage: "run <script.sg> | run text=\"cmd; cmd\"", about: "Run commands from a file or text, one per line (or ; separated); # comments; stops at the first failure (continue=1 runs every check). ${name} and ${name:default} take run's key=value arguments. A script that launches stops its game at the end unless keep=1." },
+    Spec { name: "soak", usage: "soak [months=6] [max_minutes=10] [save=path.sve | newgame=sandbox] [exe=] [game=] [mods=] [sample=5] [stall=30] [max_ws_mb=3072] [max_commit_mb=3584] [max_growth_mb_month=48] [min_tps=5] [min_golfers=0] [out=report.json]",
+        about: "Release soak test: start a hidden game, run it at turbo for N game months, sample working set, committed memory, ticks per second and golfers, then stop it. Exit 1 on a crash, a hang (clock stuck), memory over a limit, committed-memory growth per month, or low speed. Dialogs that stop the clock are dismissed." },
     Spec { name: "sleep", usage: "sleep <ms>", about: "Wait (real time)." },
 ];
 
@@ -392,6 +394,7 @@ impl Ctx {
             }
             "expect" => crate::script::expect(self, a),
             "run" => crate::script::run(self, a),
+            "soak" => crate::soak::run(self, a),
             "sleep" => {
                 std::thread::sleep(Duration::from_millis(num_pos(a, 0, "sleep <ms>")? as u64));
                 Ok(json!({}))

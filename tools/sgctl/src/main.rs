@@ -8,6 +8,7 @@ mod layout;
 mod mcp;
 mod png_out;
 mod script;
+mod soak;
 
 use serde_json::Value;
 
@@ -98,6 +99,7 @@ fn main() {
     ctx.sel = sel;
     match ctx.exec(&cmd, &a) {
         Ok(v) => {
+            let soak_failed = cmd == "soak" && v["pass"] == false;
             if as_json {
                 println!("{v}");
             } else {
@@ -105,6 +107,9 @@ fn main() {
                 if !render(&v).ends_with('\n') {
                     println!();
                 }
+            }
+            if soak_failed {
+                std::process::exit(1);
             }
         }
         Err(e) => {
