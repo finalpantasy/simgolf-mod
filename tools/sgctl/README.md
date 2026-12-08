@@ -89,3 +89,26 @@ claude mcp add sgctl -- A:\path\to\sgctl.exe mcp
   (`.mods.toml`, camera) come from the UI path and are not written.
 - `call` runs any golf.exe function on the game thread. A wrong address or
   argument can crash the game; that only ends the instance.
+
+## Soak test
+
+`sgctl soak` is a pre-release check: it starts a hidden, muted, below-normal
+game, loads a save (or starts a sandbox course), runs it at turbo for N game
+months, samples every 5 s and stops the game. Exit code 1 on a crash (process
+gone), a hang (clock stuck for `stall` s; report and award dialogs that stop
+the clock are dismissed first), working set or committed memory over a limit
+(the 4 GB address space of v0.1.40), committed memory growing too fast per
+game month (least-squares slope after a 20% warm-up), a low median ticks per
+second, too few golfers, or too few months finished inside `max_minutes`.
+
+```
+tools/release/soak.sh                       # SOAK_EXE/SOAK_GAME/SOAK_SAVE/SOAK_MONTHS, report in build/soak-report.json
+sgctl soak months=6 save="Showcase Resort.sve" exe=build/release/golf.exe game=<original game files> min_golfers=10
+```
+
+Options and defaults: `months=6 max_minutes=10 sample=5 stall=30
+max_ws_mb=3072 max_commit_mb=3584 max_growth_mb_month=48 min_tps=5
+min_golfers=0 out=report.json samples=1` (samples=1 prints every sample).
+`mods=` and `env=` pass through to launch, so a mods.ini can raise load.
+A month is 1024 ticks, and turbo runs about 20 ticks a second, so plan about a
+minute per month. `exe` must sit next to its `image/` and `data/` folders.
