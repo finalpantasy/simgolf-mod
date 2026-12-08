@@ -81,6 +81,32 @@ source, not both. The installer worker also supports
 `sgsetup install --game-dir "game folder" "1.02 golf.exe" "install folder"`.
 `sgsetup check-folder "game folder"` checks data without installing it.
 
+## Steam Deck and Linux
+
+Setup.cmd needs PowerShell, which Wine and Proton do not have. Use `setup.sh`
+instead. It runs in Desktop Mode, uses the Linux `curl` and `unzip`, and runs only
+the bundled `sgsetup.exe` through Wine or Proton.
+
+1. Install Proton once: Steam, Library, filter to Tools, install **Proton Experimental**.
+2. Unzip the Remastered download. Get your game files as in step 1 above, as a
+   disc image (`.iso`, `.bin`) or an installed SimGolf folder, plus the version 1.02
+   no-CD `golf.exe`.
+3. Open Konsole in the unzipped folder and run:
+
+```
+bash setup.sh --game-dir ~/SimGolf --nocd ~/Downloads/golf.exe
+```
+
+   Use `--disc ~/Downloads/SimGolf.iso` instead of `--game-dir` for a disc image.
+   Add `--dir <folder>` to change the install folder (default `~/Games/SimGolf-Remastered`)
+   and `--hd yes|no|<folder>` to answer the HD art question. Run `bash setup.sh --help`.
+4. In Steam (Desktop Mode): Games, Add a Non-Steam Game, Browse, choose
+   `Sim Golf Remastered.exe` in the install folder.
+5. Open its Properties, Compatibility, tick "Force the use of a specific Steam Play
+   compatibility tool", choose **Proton Experimental**.
+
+If Steam is not installed, a system `wine` works too (`WINE=/path/to/wine bash setup.sh ...`).
+
 ## Updating from 0.1.4, 0.1.5 or 0.1.6
 
 Download the new release ZIP, unzip it fully, close the game and run Setup.cmd.
