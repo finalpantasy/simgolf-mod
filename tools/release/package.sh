@@ -17,7 +17,9 @@ OUT=dist/release
 STAGE=$OUT/stage/SimGolf-Remastered-v$VER
 rm -rf "$OUT/stage"
 mkdir -p "$STAGE/app/data" "$STAGE/app/mods"
-cp tools/release/setup/Setup.cmd tools/release/setup/setup.ps1 tools/release/setup/copy_app.ps1 tools/release/setup/Import-CommunityTheme.ps1 tools/release/setup/setup.sh "$STAGE/"
+cp tools/release/setup/Setup.cmd tools/release/setup/setup.ps1 tools/release/setup/copy_app.ps1 tools/release/setup/Import-CommunityTheme.ps1 "$STAGE/"
+# setup.sh must have LF endings (bash rejects CRLF); a CRLF checkout would break it on Linux.
+tr -d '\r' < tools/release/setup/setup.sh > "$STAGE/setup.sh"
 A=$STAGE/app
 cp $N/golf.exe $N/SDL2.dll $N/sgsetup.exe $N/sgupdate.exe $N/jgld-nops.json "$A/"
 cp "$N/golf.exe" "$A/Sim Golf Remastered.exe"
