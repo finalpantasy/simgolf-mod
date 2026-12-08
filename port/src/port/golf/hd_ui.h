@@ -72,6 +72,7 @@ int hd_ui_subtile(void);
 // it: kept on the map as golf's own and the wide-view clamp keep the camera;
 // golf's camera gets the nearest tile.
 void hd_ui_camera_get(double *tx, double *ty);
+int hd_ui_live_offset(const HdUiCamera *c, double *ox, double *oy);
 void hd_ui_camera_set(double tx, double ty);
 // Camera steps along its X and Y tile axes that move the course by (dx, dy)
 // canvas px at the current zoom and rotation.

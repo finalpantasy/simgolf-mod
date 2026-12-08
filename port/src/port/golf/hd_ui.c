@@ -488,3 +488,19 @@ void hd_ui_pick_log(int x, int y) {
   fprintf(stderr, "hd_ui: pick %d,%d -> tile %d,%d (camera %d,%d %+d,%+d px zoom %d rot %d) types %s\n", x, y, i, j,
           G(CAM_X), G(CAM_Y), hd_cam_ox, hd_cam_oy, G(ZOOM), G(ROT), types);
 }
+
+// Direct dragging: where the pointer has taken the camera since the course
+// frame c was drawn, in canvas pixels (the content shift L - S, with S the
+// frame's own position). The presenter draws the shown frame there, so the
+// view follows the pointer at the display rate instead of the game's frame
+// rate, with no catch-up slide. Returns 0 when it has nothing to say (no drag
+// since the frame, another zoom or rotation, or whole-tile cameras). Render thread.
+int hd_ui_live_offset(const HdUiCamera *c, double *ox, double *oy) {
+  if (!g_sub_on || !c || c->zoom != G(ZOOM) || c->rot != G(ROT)) return 0;
+  if (camera_input_drag_serial() == c->drag_serial) return 0;
+  double tx, ty;
+  hd_ui_camera_get(&tx, &ty);
+  *ox = tx * c->ax + ty * c->bx - (c->x * c->ax + c->y * c->bx + c->ox);
+  *oy = tx * c->ay + ty * c->by - (c->x * c->ay + c->y * c->by + c->oy);
+  return 1;
+}
