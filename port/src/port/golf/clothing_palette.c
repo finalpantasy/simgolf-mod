@@ -4,6 +4,7 @@
 #include "golf_protos.h"
 #include "port/runtime.h"
 #include "re_bounds.h"
+#include "clothing_rgb.h"
 #ifndef __EMSCRIPTEN__
 #include "mods/mods.h"
 #endif
@@ -40,7 +41,7 @@ uint32_t compose_golfer_palette(int slot) {
   // golfer sprites index only 0..106 plus the transparent key.
   uint8_t rgb[768] = {0};
   int male = 1, special = slot >= 0x9c, profile = 0;
-  int shirt, pants, skin, hair = 4, hat = 1, head_hair = 0;
+  int shirt, pants, skin, hair = 4, hat = 1, head_hair = 0, tint_flags = 0;
   if (slot < 0 || slot >= 0x200) return 0;
   if (!special) {
     profile = *(int16_t *)(uintptr_t)(0x57956e + slot * 0x100);
@@ -56,6 +57,8 @@ uint32_t compose_golfer_palette(int slot) {
     int head = CP8(person + 0x22);
     if (head >= 0 && head < 0x13)
       head_hair = CP8(0x4d55eb + (head + (male ? 0 : 20)) * 0x44);
+    if ((CP8(golfer + 0x19) & 4) && male) tint_flags |= CLOTHING_HAT_FOLLOWS_SHIRT;
+    if (!CP32(person + 0x2c) && CP8(golfer + 0x18) != 0x20) tint_flags |= CLOTHING_GENERATED;
     if (CP32(person + 0x2c)) {
       shirt = CP8(person + 0x24); pants = CP8(person + 0x25);
       skin = CP8(person + 0x27); hair = CP8(person + 0x26);
@@ -96,5 +99,15 @@ uint32_t compose_golfer_palette(int slot) {
   }
   int tail = slot < 0x98 && (*(uint8_t *)(uintptr_t)(roster_address(0x5849e2) + profile * 0x2c) & 7) > 3;
   palette_read(rgb, 0x8b + tail, 172);
-  return palette_write(rgb, 144, 28);
+  uint32_t result = palette_write(rgb, 144, 28);
+  // Chosen and generated clothing colors recolor only the shirt, pants and hat
+  // shade ramps of the palette just written (the shared working palette).
+  if (!special && (clothing_rgb_enabled() || clothing_variety_enabled())) {
+    uint32_t working = working_palette();
+    if (working) {
+      palette_call(working, 0x10, rgb, 0, 80);
+      if (clothing_rgb_tint(profile, rgb, tint_flags)) result = palette_call(working, 0x14, rgb, 0, 80);
+    }
+  }
+  return result;
 }
