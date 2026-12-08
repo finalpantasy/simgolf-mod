@@ -1217,6 +1217,11 @@ static void run_cmd(int ci, const char *line) {
   } else if (!strcmp(cmd, "call")) {
     cmd_call(ci, id, &o, &b);
     if (!b.n) return;
+  } else if (!strcmp(cmd, "call_result")) {
+    cmd_call_result(ci, id, &o, &b);
+    if (!b.n) return;
+  } else if (!strcmp(cmd, "hooks")) {
+    cmd_hooks(&b);
   } else if (!strcmp(cmd, "path_styles")) {
     extern int path_styles_get(int,int), path_styles_at(int,int), path_styles_selected(void);
     extern int path_styles_paint(int,int,int);
