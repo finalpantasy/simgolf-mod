@@ -813,30 +813,97 @@ static void cmd_find(int ci, const char *id, const JObj *o, Buf *b) {
   free(hits);
 }
 
-// call with "async":1: the reply goes out at once and the function runs after the bridge returns to the game's loop, so a
-// modal screen (its own loop) can be opened without holding the bridge (tests of the task-73 pages)
-static IcallFn g_async_fn;
-static uint32_t g_async_a[16];
+// call with "async":1: the call is queued with a ticket and the reply goes out at once; the function runs after the bridge
+// returns to the game's loop, so a modal screen (its own loop, such as the world map) can be opened without holding the
+// bridge. call_result {ticket} polls: state queued, running or done (with the result). A function that never returns
+// (a modal loop still open) stays "running". Mod-side functions are called by "name" (see the hooks command).
+extern int course_switch_on(void);
+extern int course_switch_prepare_purchase(void);
+extern void course_switch_before_purchase(int site);
+static uint32_t H_course_switch_on(ICALL_PARAMS) { (void)a0; return (uint32_t)course_switch_on(); }
+static uint32_t H_course_switch_prepare_purchase(ICALL_PARAMS) { (void)a0; return (uint32_t)course_switch_prepare_purchase(); }
+static uint32_t H_course_switch_before_purchase(ICALL_PARAMS) { course_switch_before_purchase((int)a0); return 0; }
+static const struct { const char *name; IcallFn fn; } g_hooks[] = {
+  {"course_switch_on", H_course_switch_on},
+  {"course_switch_prepare_purchase", H_course_switch_prepare_purchase},
+  {"course_switch_before_purchase", H_course_switch_before_purchase},
+};
+
+#define ASYNC_SLOTS 8
+typedef struct { unsigned ticket; int state; IcallFn fn; uint32_t a[16]; uint32_t result; } AsyncCall;   // state 0 free, 1 queued, 2 running, 3 done
+static AsyncCall g_async[ASYNC_SLOTS];
+static unsigned g_async_ticket;
 
 static void cmd_call(int ci, const char *id, const JObj *o, Buf *b) {
-  double addr, args[15] = {0}, async = 0;
+  double addr = 0, args[15] = {0}, async = 0;
+  char name[64] = "";
   jnum(o, "async", &async);
-  if (!jnum(o, "addr", &addr)) { reply_err(ci, id, "call: addr missing"); return; }
-  int n = jnums(o, "args", args, 15);
+  IcallFn fn = NULL;
   uint32_t flags = 0;
-  IcallFn fn = icall_find((uint32_t)addr, &flags);
-  if (!fn) { reply_err(ci, id, "no game function at %08x", (unsigned)addr); return; }
+  if (jstr(o, "name", name, sizeof name) && name[0]) {
+    for (size_t i = 0; i < sizeof g_hooks / sizeof g_hooks[0]; i++) if (!strcmp(g_hooks[i].name, name)) fn = g_hooks[i].fn;
+    if (!fn) { reply_err(ci, id, "call: no hook named \"%s\" (hooks lists them)", name); return; }
+  } else {
+    if (!jnum(o, "addr", &addr)) { reply_err(ci, id, "call: addr or name missing"); return; }
+    fn = icall_find((uint32_t)addr, &flags);
+    if (!fn) { reply_err(ci, id, "no game function at %08x", (unsigned)addr); return; }
+  }
+  int n = jnums(o, "args", args, 15);
   uint32_t a[16] = {0};
   for (int i = 0; i < n; i++) a[i] = (uint32_t)(int64_t)args[i];
-  fprintf(stderr, "bridge: call %08x with %d args%s\n", (unsigned)addr, n, async ? " (async)" : "");
-  if (async && !g_async_fn) {
-    g_async_fn = fn;
-    memcpy(g_async_a, a, sizeof a);
-    bprintf(b, ",\"ok\":true,\"async\":true");
+  fprintf(stderr, "bridge: call %s with %d args%s\n", name[0] ? name : "(addr)", n, async ? " (async)" : "");
+  if (async) {
+    AsyncCall *slot = NULL;
+    for (int i = 0; i < ASYNC_SLOTS && !slot; i++) if (g_async[i].state == 0) slot = &g_async[i];
+    if (!slot) {   // recycle the oldest finished one
+      for (int i = 0; i < ASYNC_SLOTS; i++) if (g_async[i].state == 3 && (!slot || g_async[i].ticket < slot->ticket)) slot = &g_async[i];
+    }
+    if (!slot) { reply_err(ci, id, "call: %d queued calls are still waiting or running", ASYNC_SLOTS); return; }
+    slot->ticket = ++g_async_ticket;
+    slot->state = 1;
+    slot->fn = fn;
+    slot->result = 0;
+    memcpy(slot->a, a, sizeof a);
+    bprintf(b, ",\"ok\":true,\"async\":true,\"ticket\":%u", slot->ticket);
     return;
   }
   uint32_t r = fn(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15]);
   bprintf(b, ",\"ok\":true,\"result\":%u,\"fret\":%.9g,\"flags\":%u", r, g_fret, flags);
+}
+
+static void cmd_call_result(int ci, const char *id, const JObj *o, Buf *b) {
+  double t = 0;
+  if (!jnum(o, "ticket", &t)) { reply_err(ci, id, "call_result: ticket missing"); return; }
+  for (int i = 0; i < ASYNC_SLOTS; i++) {
+    if (g_async[i].state && g_async[i].ticket == (unsigned)t) {
+      static const char *names[] = {"free", "queued", "running", "done"};
+      bprintf(b, ",\"ok\":true,\"ticket\":%u,\"state\":\"%s\"", g_async[i].ticket, names[g_async[i].state]);
+      if (g_async[i].state == 3) bprintf(b, ",\"result\":%u,\"signed\":%d", g_async[i].result, (int)g_async[i].result);
+      return;
+    }
+  }
+  reply_err(ci, id, "call_result: no ticket %u (finished tickets are recycled after %d newer calls)", (unsigned)t, ASYNC_SLOTS);
+}
+
+static void cmd_hooks(Buf *b) {
+  bprintf(b, ",\"ok\":true,\"hooks\":[");
+  for (size_t i = 0; i < sizeof g_hooks / sizeof g_hooks[0]; i++) bprintf(b, "%s\"%s\"", i ? "," : "", g_hooks[i].name);
+  bput(b, "]", 1);
+}
+
+// Runs the oldest queued call; called by bridge_tick once it is out of the bridge's own service.
+static void run_async_call(void) {
+  AsyncCall *s = NULL;
+  for (int i = 0; i < ASYNC_SLOTS; i++) if (g_async[i].state == 1 && (!s || g_async[i].ticket < s->ticket)) s = &g_async[i];
+  if (!s) return;
+  s->state = 2;
+  uint32_t *a = s->a;
+  uint32_t r = s->fn(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15]);
+  s->result = r;
+  s->state = 3;
+  // a modal screen opened outside its own flow leaves its click and key results set, and the main loop would act on them
+  *(volatile int32_t *)(uintptr_t)0x822d68 = 0;
+  *(volatile int32_t *)(uintptr_t)0x822b9c = 0;
 }
 
 static void cmd_perf(Buf *b) {
@@ -1150,6 +1217,11 @@ static void run_cmd(int ci, const char *line) {
   } else if (!strcmp(cmd, "call")) {
     cmd_call(ci, id, &o, &b);
     if (!b.n) return;
+  } else if (!strcmp(cmd, "call_result")) {
+    cmd_call_result(ci, id, &o, &b);
+    if (!b.n) return;
+  } else if (!strcmp(cmd, "hooks")) {
+    cmd_hooks(&b);
   } else if (!strcmp(cmd, "path_styles")) {
     extern int path_styles_get(int,int), path_styles_at(int,int), path_styles_selected(void);
     extern int path_styles_paint(int,int,int);
@@ -1413,16 +1485,7 @@ void bridge_tick(void) {
     }
   }
   busy = 0;
-  if (g_async_fn) {
-    IcallFn fn = g_async_fn;
-    uint32_t a[16];
-    memcpy(a, g_async_a, sizeof a);
-    g_async_fn = 0;
-    fn(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15]);
-    // a modal screen opened outside its own flow leaves its click and key results set, and the main loop would act on them
-    *(volatile int32_t *)(uintptr_t)0x822d68 = 0;
-    *(volatile int32_t *)(uintptr_t)0x822b9c = 0;
-  }
+  run_async_call();
 }
 
 int bridge_enabled(void) { return g_enabled; }

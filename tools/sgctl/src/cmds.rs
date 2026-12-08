@@ -54,7 +54,9 @@ pub const SPECS: &[Spec] = &[
     Spec { name: "speed", usage: "speed [x=1] [turbo=0|1]", about: "Clock scale (0.01 to 1000) and turbo." },
     Spec { name: "peek", usage: "peek <addr> [type=i32] [count=n] [len=n]", about: "Raw memory (types i8 u8 i16 u16 i32 u32 f32 f64 str bytes); relocated tables are followed." },
     Spec { name: "poke", usage: "poke <addr> <type> <value>", about: "Write raw memory." },
-    Spec { name: "call", usage: "call <addr> [arg ...]", about: "Call a golf.exe function on the game thread. An argument str:TEXT is passed as a pointer to a game-heap copy of TEXT." },
+    Spec { name: "call", usage: "call <addr|hook> [arg ...] [async=1]", about: "Call a golf.exe function (or a named mod-side hook, see `hooks`) on the game thread. An argument str:TEXT is passed as a pointer to a game-heap copy of TEXT. async=1 queues the call and returns a ticket at once, so a modal screen it opens (the world map) does not hold the bridge; poll with call_result." },
+    Spec { name: "call_result", usage: "call_result <ticket>", about: "State of a queued call: queued, running (a modal loop is still open) or done with its result." },
+    Spec { name: "hooks", usage: "hooks", about: "Named mod-side functions that `call` accepts instead of an address." },
     Spec { name: "find", usage: "find <value> [type=i32] [in=addr,addr]", about: "Scan memory for a value; in= narrows an earlier result." },
     Spec { name: "bridge", usage: "bridge <cmd> [key=value ...]", about: "Send any bridge command (docs/BRIDGE.md) and show the raw reply." },
     Spec { name: "shot", usage: "shot [path.png] [fresh=2]", about: "Screenshot of the game's frame as PNG." },
@@ -327,24 +329,40 @@ impl Ctx {
                 self.b()?.request("poke", o)
             }
             "call" => {
-                let addr = num_pos(a, 0, "call <addr> [args]")? as u32;
+                let first = a.pos.first().ok_or("usage: call <addr|hook> [args] [async=1]")?.clone();
+                let asynch = a.get("async").map(|v| v != "0").unwrap_or(false);
                 let mut args = vec![];
                 let mut temps = vec![];
-                for s in &a.pos[1..] {
+                for s in a.pos.iter().skip(1) {
                     if let Some(t) = s.strip_prefix("str:") {
                         let p = self.b()?.alloc_str(t)?;
-                        temps.push(p);
+                        if !asynch {
+                            temps.push(p); // an async call may still read it: it stays allocated
+                        }
                         args.push(p as i64);
                     } else {
                         args.push(parse_num(s).ok_or_else(|| format!("call: not a number: {s}"))? as i64);
                     }
                 }
-                let r = self.b()?.request_t("call", json!({"addr": addr, "args": args}), Duration::from_secs(60));
+                let req = call_request(&first, &args, asynch);
+                let r = self.b()?.request_t("call", req, Duration::from_secs(60));
                 for p in temps {
                     self.b()?.free_game(p);
                 }
                 let r = r?;
+                if asynch {
+                    return Ok(json!({"ticket": r["ticket"], "state": "queued"}));
+                }
                 Ok(json!({"result": r["result"], "signed": r["result"].as_f64().map(|x| x as u32 as i32), "fret": r["fret"]}))
+            }
+            "call_result" => {
+                let t = num_pos(a, 0, "call_result <ticket>")?;
+                let r = self.b()?.request("call_result", json!({"ticket": t}))?;
+                Ok(json!({"ticket": r["ticket"], "state": r["state"], "result": r["result"], "signed": r["signed"]}))
+            }
+            "hooks" => {
+                let r = self.b()?.request("hooks", json!({}))?;
+                Ok(json!({"hooks": r["hooks"]}))
             }
             "find" => {
                 let v = num_pos(a, 0, "find <value>")?;
@@ -981,4 +999,43 @@ fn diff_values(path: &str, a: &Value, b: &Value, out: &mut Vec<Value>) {
 
 pub fn help_value() -> Value {
     json!(SPECS.iter().map(|s| json!({"command": s.usage, "about": s.about})).collect::<Vec<_>>())
+}
+
+/// The bridge `call` request for the first word of a call command: a number is
+/// an address, anything else the name of a mod-side hook.
+pub fn call_request(first: &str, args: &[i64], asynch: bool) -> Value {
+    let mut o = Map::new();
+    match parse_num(first) {
+        Some(addr) => {
+            o.insert("addr".into(), json!(addr));
+        }
+        None => {
+            o.insert("name".into(), json!(first));
+        }
+    }
+    o.insert("args".into(), json!(args));
+    if asynch {
+        o.insert("async".into(), json!(1));
+    }
+    Value::Object(o)
+}
+
+#[cfg(test)]
+mod call_tests {
+    use super::*;
+
+    #[test]
+    fn address_call_is_synchronous_by_default() {
+        let v = call_request("0x407d30", &[0], false);
+        assert_eq!(v["addr"].as_f64(), Some(0x407d30 as f64));
+        assert!(v.get("async").is_none() && v.get("name").is_none());
+    }
+
+    #[test]
+    fn hook_name_and_async_are_passed_through() {
+        let v = call_request("course_switch_prepare_purchase", &[], true);
+        assert_eq!(v["name"], "course_switch_prepare_purchase");
+        assert_eq!(v["async"], 1);
+        assert!(v.get("addr").is_none());
+    }
 }
