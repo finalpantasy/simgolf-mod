@@ -89,6 +89,7 @@ claude mcp add sgctl -- A:\path\to\sgctl.exe mcp
   (`.mods.toml`, camera) come from the UI path and are not written.
 - `call` runs any golf.exe function on the game thread. A wrong address or
   argument can crash the game; that only ends the instance.
+- `call <addr|hook> async=1` queues the call and returns a ticket at once; the game runs it after the bridge returns to its loop, so a modal screen it opens (the world map) does not hold the bridge. `call_result <ticket>` polls it (queued, running while the modal loop is open, done with the result). `hooks` lists the mod-side functions `call` takes by name (course_switch_prepare_purchase, ...).
 
 ## Soak test
 
