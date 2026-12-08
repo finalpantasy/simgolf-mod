@@ -1,0 +1,13 @@
+# Arrival slots (0.1.43): a new arrival must not overwrite a golfer still on the course.
+#   sgctl run port/tests/sgctl/arrival_slots.sg exe=build/release/golf.exe save="Showcase Resort.sve" [game=FOLDER] [fix=1|0]
+# With fix=0 ([fixes] arrival_slots=0, the original) the log shows "arrival: OVERWRITE"; with fix=1 it shows
+# "arrival: skipped" and no OVERWRITE. The create counter (0x59ae7c) is pointed at slots in use (30..35).
+launch exe=${exe} game=${game:} save=${save} minutes=6 env="SIMGOLF_ARRIVAL_LOG=1" mods="[fixes]\narrival_slots=${fix:1}"
+advance ticks=300
+poke 0x59ae7c i32 30
+advance ticks=200
+poke 0x59ae7c i32 33
+advance ticks=200
+poke 0x59ae7c i32 36
+advance ticks=200
+expect log contains arrival:
