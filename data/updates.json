@@ -2,6 +2,16 @@
   "format": 1,
   "releases": [
     {
+      "version": "0.1.42",
+      "date": "2026-12-08",
+      "name": "Safer course purchases",
+      "summary": "Safer course purchases. A purchase is blocked when the recovery save of your current course fails.",
+      "notes": [
+        "With Own several courses on, buying another property first checks that the recovery save was written. If it fails, no money is taken and the world map stays as it was. This covers both world maps.",
+        "Developer tool: sgctl can queue a game call and poll its result."
+      ]
+    },
+    {
       "version": "0.1.41",
       "date": "2026-12-08",
       "name": "Steam Deck and Linux install",

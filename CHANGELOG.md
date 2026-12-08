@@ -1,3 +1,10 @@
+## 0.1.42 - 2026-12-08
+
+Safer course purchases.
+
+- With "Own several courses" on, buying another property now checks that the recovery save of your current course was written before any money is taken. If the save fails, the purchase is blocked and the world map stays as it was. This covers both the original and the Frosted Mint world map.
+- Developer tool: sgctl can queue a game call and poll its result, so tests can drive modal screens such as the world map.
+
 ## 0.1.41 - 2026-12-08
 
 Steam Deck and Linux install.
