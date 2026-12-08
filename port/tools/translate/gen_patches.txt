@@ -7,3 +7,4 @@ golf.eject_female.json
 golf.tee_green.json
 golf.original_bugs.json
 golf.golfers_return.json
+golf.course_purchase.json
