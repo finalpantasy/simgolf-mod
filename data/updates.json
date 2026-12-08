@@ -2,6 +2,16 @@
   "format": 1,
   "releases": [
     {
+      "version": "0.1.41",
+      "date": "2026-12-08",
+      "name": "Steam Deck and Linux install",
+      "summary": "Steam Deck and Linux install. The download now includes setup.sh for Steam Deck and other Linux PCs.",
+      "notes": [
+        "Setup.cmd needs PowerShell, which Wine and Proton do not have; setup.sh does the same job with Linux tools and runs only the bundled game installer through Wine or Proton. INSTALL.txt has a new Steam Deck section. Requested in #111.",
+        "Windows installs are unchanged."
+      ]
+    },
+    {
       "version": "0.1.40",
       "date": "2026-12-05",
       "name": "More room for graphics",

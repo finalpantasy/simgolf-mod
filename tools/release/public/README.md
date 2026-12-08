@@ -18,7 +18,7 @@ it on your PC and nothing from it ever leaves your computer.
 
 [Download for Windows](https://github.com/finalpantasy/simgolf-mod/releases/latest) | [Installation help](INSTALL.md)
 
-Version **0.1.40** gives SimGolf Remastered up to 4 GB of address space on 64-bit Windows. This gives graphics drivers more room and addresses the crash reported on Intel Arc graphics. See the [changelog](CHANGELOG.md) for details.
+Version **0.1.41** adds setup.sh, an installer for Steam Deck and other Linux PCs (see [Installation help](INSTALL.md)). It keeps everything from 0.1.40, including up to 4 GB of address space on 64-bit Windows. See the [changelog](CHANGELOG.md) for details.
 
 ## New features and improvements over vanilla
 

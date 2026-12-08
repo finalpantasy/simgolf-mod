@@ -1,3 +1,10 @@
+## 0.1.41 - 2026-12-08
+
+Steam Deck and Linux install.
+
+- The download now includes setup.sh, an installer for Steam Deck and other Linux PCs. Setup.cmd needs PowerShell, which Wine and Proton do not have; setup.sh does the same job with Linux tools and runs only the bundled game installer through Wine or Proton. INSTALL.txt has a new Steam Deck section. Requested in #111.
+- Windows installs are unchanged: Setup.cmd and the in-game updater work as before.
+
 ## 0.1.40 - 2026-12-05
 
 More room for graphics. SimGolf Remastered can now use up to 4 GB of address space on 64-bit Windows.
