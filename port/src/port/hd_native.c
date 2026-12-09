@@ -91,6 +91,7 @@
 #include "port/graphics_device.h"
 #include "port/graphics_adapter.h"
 #include "port/ui/ui_course_map.h"
+#include "port/ui/ui_png.h"
 #include "port/hd_present_policy.h"
 #include "port/dialogs_frosted.h"
 #include "port/frontend_frosted.h"
@@ -1450,6 +1451,11 @@ static Rect compose(Rt *t, SDL_Texture *target, int cw, int ch, int *sw, int *sh
 }
 
 static int write_bmp(const char *path, const uint32_t *argb, int w, int h) {
+  {   // a .png name gets a real PNG
+    size_t n = strlen(path);
+    if (n > 4 && path[n - 4] == '.' && (path[n - 3] | 32) == 'p' && (path[n - 2] | 32) == 'n' && (path[n - 1] | 32) == 'g')
+      return ui_png_write(path, argb, w, h, w);
+  }
   FILE *f = fopen(path, "wb");
   if (!f) return 0;
   const int row = (w * 3 + 3) & ~3;

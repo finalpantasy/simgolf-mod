@@ -87,6 +87,14 @@ fn main() {
             return;
         }
         "mcp" => std::process::exit(mcp::serve()),
+        "fixpng" => {
+            let (mut done, mut ok, mut bad) = (Vec::new(), 0usize, Vec::new());
+            for p in &rest[1..] { png_out::fix_dir(std::path::Path::new(p), &mut done, &mut ok, &mut bad); }
+            for d in &done { println!("converted {d}"); }
+            for b in &bad { eprintln!("failed {b}"); }
+            println!("fixpng: {} converted, {} already PNG, {} failed", done.len(), ok, bad.len());
+            std::process::exit(if bad.is_empty() { 0 } else { 1 });
+        }
         "hold" => {
             let repo = inst::repo_root();
             let home = inst::home(&repo);
