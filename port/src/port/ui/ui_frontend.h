@@ -162,7 +162,8 @@ enum {
   FE_A_SAVE_SORT,   // saved games: 0 recent, 1 fun, 2 combined skill
   FE_A_OPTIONS,     // title: open the native Options page (presenter only, never reaches the original)
   FE_A_UPDATES,     // title: arg 0 panel opened, 1 Later, 2 Update now (presenter only, never reaches the original)
-  FE_A_MODS         // title: open the native Mods screen (presenter only, task-22)
+  FE_A_MODS,        // title: open the native Mods screen (presenter only, task-22)
+  FE_A_SHARE        // title: open the native Share courses page on its Load shared course tab (presenter only)
 };
 typedef struct FeAction {
   int kind;
@@ -179,6 +180,7 @@ typedef struct FeLayout {
   UiRect back, ok, del;
   UiRect row[FE_ROWS + FE_TAGS];
   int row_tag[FE_TAGS], world_selected, world_state;
+  UiRect share_btn;      // title: the Share pill (course sharing)
   UiRect upd_btn, upd_close, upd_row[8], upd_now, upd_later;   // task-80: the Updates button, panel and notice
   UiRect upd_view;       // read-only viewport geometry for input checks
   UiRect theme_view;     // the scrolling content-pack list, excluding its fixed footer

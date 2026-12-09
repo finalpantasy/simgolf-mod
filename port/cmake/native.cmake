@@ -128,6 +128,8 @@ include(cmake/ui.cmake)
 include(cmake/ball.cmake)
 # Installer worker sgsetup.exe (task-76): unpacks the player's own disc.
 include(cmake/setup.cmake)
+# Course sharing (.sgcourse): core, tests, zlib inflate.
+include(cmake/share.cmake)
 
 # Explorer, shortcuts and SDL's Windows window class use application icon 101.
 # Compile separately so C/C++-only compiler switches never reach llvm-rc.

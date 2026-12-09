@@ -30,6 +30,7 @@ void living_save_field(int fd, int reading);
 void clothing_save_field(int fd, int reading);
 void career_save_field(int fd, int reading);
 void career_loaded(void);
+void course_share_loaded(const char *save_path);
 #endif
 
 // The tag itself: grid_save_tag in grid.c (this file sees only the game's
@@ -58,6 +59,7 @@ int FUN_0040af70(int param_1, int param_2) {
 #ifndef __EMSCRIPTEN__
       path_styles_loaded();
       career_loaded();
+      course_share_loaded(crt_real_path((unsigned)SAVE_FD));
 #endif
     }
     return n;

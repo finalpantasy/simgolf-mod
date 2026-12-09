@@ -584,7 +584,7 @@ static void discard_device_resources(Rt *t) {
   hdball_device_reset();lamps_device_reset();
   ui_device_reset(t->r);ui_course_map_clear(t->r);
   fef_device_reset();dlgf_device_reset();hudf_device_reset();
-  gwf_device_reset();rpf_device_reset();modsf_device_reset();
+  gwf_device_reset();rpf_device_reset();modsf_device_reset();sharep_device_reset();
   SDL_Texture **extra[]={&t->canvas,&t->zsnap,&t->pix,&t->slast,&t->dump_tex};
   for(int i=0;i<5;i++) {if(*extra[i])SDL_DestroyTexture(*extra[i]);*extra[i]=NULL;}
   t->zsnap_ok=t->slast_ok=t->zon=t->have_prev=0;t->off_dur=0;

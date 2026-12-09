@@ -15,3 +15,4 @@ void hudf_device_reset(void);
 void gwf_device_reset(void);
 void rpf_device_reset(void);
 void modsf_device_reset(void);
+void sharep_device_reset(void);
