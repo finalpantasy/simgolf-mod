@@ -2,6 +2,19 @@
   "format": 1,
   "releases": [
     {
+      "version": "0.1.45",
+      "date": "2026-12-09",
+      "name": "Mod browser, controllers and careers",
+      "summary": "A mod browser, controller and Steam Deck play, golfer careers with a Hall of Fame, and course sharing.",
+      "notes": [
+        "A new in-game Mod browser installs, updates and removes mods from the mod index, with checked downloads.",
+        "Play with a controller or on a Steam Deck: cursor on the left stick, pan on the right, button hints on screen.",
+        "Golfer careers and a Hall of Fame: records, milestones and a Records panel behind the trophy button.",
+        "Share your course as one .sgcourse file and import courses from other players.",
+        "The Original-style golfer profile shows plain example sayings with the golfer's own name."
+      ]
+    },
+    {
       "version": "0.1.44",
       "date": "2026-12-09",
       "name": "Original-style clothing picker",

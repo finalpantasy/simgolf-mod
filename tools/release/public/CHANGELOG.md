@@ -1,3 +1,15 @@
+## 0.1.45 - 2026-12-09
+
+A mod browser, controller and Steam Deck play, golfer careers with a Hall of Fame, and course sharing.
+
+- A new Mod browser (Mods screen, Browse mods) lists mods from the project's mod index. Pick one to see its description and picture, then install, update or uninstall it with a click. Every download is checked against its size and sha256 before it is installed, and uninstalling only removes mods the browser installed.
+- Controller and Steam Deck play: a gamepad moves a cursor with the left stick, clicks with A, pans the course with the right stick and runs the usual actions from its buttons. Button hints show while a controller is in use and hide when you touch the mouse. The interface scales to the Deck's 1280x800 screen. Options > Controls shows the pad layout, and `[controller]` in mods.ini turns it off or adjusts it. See docs/CONTROLLER.md.
+- Golfer careers and a Hall of Fame. The club keeps rounds, best round, average score, holes-in-one, eagles, birdies and tournaments for every golfer. Course records and season summaries sit in a Records & Hall of Fame panel behind the new trophy button next to the bell on the Frosted HUD. Golfers who reach a milestone enter the Hall of Fame with a news item, and the Frosted golfer profile shows career highlights.
+- Careers live in `<save>.sve.career.txt` next to the save; the .sve file is unchanged. Optional aging (off by default) gives golfers a birthday each game year and retires very old regulars. Settings are in `[gameplay]`: `career_stats`, `career_aging` and the Hall of Fame limits.
+- Course sharing: export your course as one `.sgcourse` file and import courses other players send you (Options > Share, Shift+F11, or the Share button on the start menu). Imports open as a sandbox visit, never replace a save, and a damaged or unsafe file is refused with the reason. See docs/SHARING_COURSES.md.
+- The Original-style golfer profile page shows the example sayings as plain words instead of DATA(word) marks, and the "How'd you like that shot" example uses the golfer's own name.
+- Developer tools: tools/release/qa.sh is now the release gate (build, unit tests, package checks, scripted game runs and screenshot comparison, with an HTML report), `sgctl shot hd=1` takes the picture the HD presenter shows, and the `.career.txt` and `.shared.json` companions follow saves in `sgctl launch`.
+
 ## 0.1.44 - 2026-12-09
 
 Clothing colors on the Original-style golfer page, and a sturdier build for modders.

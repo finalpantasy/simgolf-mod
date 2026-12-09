@@ -38,10 +38,18 @@ pub fn all() -> Vec<StepDef> {
         s!("t-place-drag", "place_drag_tests", 1, true, None, 300, |c| native(c, "t-place-drag", "place_drag_tests", &[])),
         s!("t-roster", "roster_tests", 1, true, None, 300, |c| native(c, "t-roster", "roster_tests", &[])),
         s!("t-environment", "environment_tests", 1, true, None, 300, |c| native(c, "t-environment", "environment_tests", &[])),
+        s!("t-modrepo", "modrepo_tests (shipped mod zips match mods/index.json)", 1, true, None, 300, modrepo),
+        s!("t-sgcourse", "sgcourse_tests", 1, true, None, 300, |c| native(c, "t-sgcourse", "sgcourse_tests", &[])),
+        s!("controller-map", "port/tests/controller_map.sh", 1, true, None, 300, |c| shell_test(c, "controller-map", "port/tests/controller_map.sh")),
+        s!("career-unit", "port/tests/career.sh", 1, true, None, 300, |c| shell_test(c, "career-unit", "port/tests/career.sh")),
         s!("package", "Package the Windows zip (tools/release/package.sh)", 2, true, None, 900, package),
         s!("package-check", "Zip checks: sha256, setup.sh LF, updates.json, no game files", 2, true, None, 300, package_check),
         s!("arrival-slots", "sgctl script: port/tests/sgctl/arrival_slots.sg", 3, true, None, 240, arrival_slots),
         s!("tournament", "sgctl script: port/tests/sgctl/tournament.sg (when present)", 3, true, None, 300, tournament),
+        s!("career", "sgctl script: port/tests/sgctl/career.sg", 3, true, None, 420, career),
+        s!("controller", "sgctl script: port/tests/sgctl/controller.sg", 3, true, None, 240, controller),
+        s!("modbrowser", "sgctl script: port/tests/sgctl/modbrowser.sg", 3, true, None, 300, modbrowser),
+        s!("course-share", "port/tests/course_share_live.sh (export, import, open, play)", 3, true, None, 540, course_share),
         s!("newgame-50", "New course ready_ms, sandbox 50x50", 3, true, None, 300, |c| newgame(c, "newgame-50", "50x50", None)),
         s!("newgame-158", "New course ready_ms, sandbox 158x158", 3, true, None, 420, |c| newgame(c, "newgame-158", "158x158", Some("10"))),
         s!("soak", "sgctl soak, Showcase Resort v3, 3 game months", 3, true, None, 600, soak),
@@ -628,4 +636,75 @@ fn plain_save_as(ctx: &Ctx, sibling: Option<&str>) -> Result<PathBuf, String> {
         return Err(format!("{} not found", src.display()));
     }
     Ok(dir.join(format!("{base}.sve")))
+}
+
+// ---------------------------------------------------------------- 0.1.45 steps
+
+fn modrepo(ctx: &Ctx) -> StepOut {
+    let p = ctx.repo.join("build/release/modrepo_tests.exe");
+    if !p.exists() {
+        return StepOut::fail(format!("{} missing: the build step did not produce it", p.display()));
+    }
+    let scratch = ctx.repo.join("build/tmp/modrepo");
+    let _ = std::fs::create_dir_all(&scratch);
+    let args = vec![fwd(&ctx.repo), fwd(&scratch)];
+    let r = run_cmd(ctx, "t-modrepo", &p.to_string_lossy(), &args, &ctx.repo, &[], 300);
+    if r.ok() { StepOut::pass(r.tail(1)) } else { finish(&r, "modrepo_tests") }
+}
+
+fn career(ctx: &Ctx) -> StepOut {
+    let sg = match Sg::new(ctx) { Ok(s) => s, Err(e) => return StepOut::fail(e) };
+    let save = &match plain_save(ctx) { Ok(s) => s, Err(e) => return StepOut::fail(e) };
+    let mut a = sv(&["run", "port/tests/sgctl/career.sg"]);
+    a.push(format!("exe={}", fwd(&sg.exe)));
+    a.push(format!("game={}", fwd(&sg.game)));
+    a.push(format!("save={}", fwd(save)));
+    let r = sg.run("career", &a, 420);
+    sg.stop("career-stop");
+    finish(&r, "career.sg")
+}
+
+fn controller(ctx: &Ctx) -> StepOut {
+    let sg = match Sg::new(ctx) { Ok(s) => s, Err(e) => return StepOut::fail(e) };
+    let mut a = sv(&["run", "port/tests/sgctl/controller.sg"]);
+    a.push(format!("exe={}", fwd(&sg.exe)));
+    a.push(format!("game={}", fwd(&sg.game)));
+    let r = sg.run("controller", &a, 240);
+    sg.stop("controller-stop");
+    finish(&r, "controller.sg")
+}
+
+fn modbrowser(ctx: &Ctx) -> StepOut {
+    let sg = match Sg::new(ctx) { Ok(s) => s, Err(e) => return StepOut::fail(e) };
+    let work = ctx.out.join("modbrowser");
+    let _ = std::fs::remove_dir_all(&work);
+    let setup = run_cmd(ctx, "modbrowser-setup", &ctx.bash, &sv(&["port/tests/sgctl/modbrowser_setup.sh", &fwd(&work)]), &ctx.repo, &[], 120);
+    if !setup.ok() {
+        return finish(&setup, "modbrowser_setup.sh");
+    }
+    let mut a = sv(&["run", "port/tests/sgctl/modbrowser.sg"]);
+    a.push(format!("exe={}", fwd(&sg.exe)));
+    a.push(format!("game={}", fwd(&sg.game)));
+    a.push(format!("work={}", fwd(&work)));
+    let r = sg.run("modbrowser", &a, 300);
+    sg.stop("modbrowser-stop");
+    finish(&r, "modbrowser.sg")
+}
+
+fn course_share(ctx: &Ctx) -> StepOut {
+    let sg = match Sg::new(ctx) { Ok(s) => s, Err(e) => return StepOut::fail(e) };
+    let save = &match plain_save(ctx) { Ok(s) => s, Err(e) => return StepOut::fail(e) };
+    let pics = ctx.out.join("share_pics");
+    let _ = std::fs::create_dir_all(&pics);
+    let args = vec![
+        "port/tests/course_share_live.sh".to_string(),
+        fwd(&sg.exe),
+        fwd(&sg.game),
+        fwd(save),
+        fwd(&ctx.sgctl),
+        fwd(&pics),
+    ];
+    let r = run_cmd(ctx, "course-share", &ctx.bash, &args, &ctx.repo, &sg.env(), 540);
+    sg.stop("course-share-stop");
+    finish(&r, "course_share_live.sh")
 }

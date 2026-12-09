@@ -41,8 +41,10 @@ priority and has a timeout; on a timeout the QA ends the process tree by PID.
 | 1, parallel | `cargo-sgctl`, `cargo-genpatch`, `cargo-qa` | cargo tests |
 | | `purchase-guard`, `clothing-rgb`, `fast-scan` | `port/tests/course_purchase_guard.sh`, `port/tests/clothing_rgb.sh`, `port/tests/fast_scan_equiv.c` built and run |
 | | `t-*` | the unit-test exes in `build/release` (mods, modconfig, data, living, modmgr, ui, ui rounded images, ui text, place drag, roster, environment) |
+| | `t-modrepo`, `t-sgcourse`, `controller-map`, `career-unit` | `modrepo_tests` (shipped mod zips match `mods/index.json`), `sgcourse_tests`, `port/tests/controller_map.sh`, `port/tests/career.sh` |
 | 2, serial | `package`, `package-check` | `tools/release/package.sh <version>`, then: zip under 2 GiB, `sha256sum -c`, required files present, no game files, `setup.sh` has LF endings, `app/ui/updates.json` parses, names this version, equals `data/updates.json` and the top of `tools/release/public/CHANGELOG.md` |
 | 3, serial, game | `arrival-slots`, `tournament` | `port/tests/sgctl/arrival_slots.sg`; `tournament.sg` when it exists (skipped otherwise) |
+| | `career`, `controller`, `modbrowser`, `course-share` | `career.sg`, `controller.sg`, `modbrowser_setup.sh` + `modbrowser.sg`, `course_share_live.sh` (export, import, open and play a course) |
 | | `newgame-50`, `newgame-158` | `sgctl newgame sandbox` `ready_ms`, best of `--runs` (default 2) at 50x50 and, with `SIMGOLF_MAP_SCALE=10`, 158x158 |
 | | `soak` | `sgctl soak months=3` on the Showcase Resort v3 save: memory, ticks per second, golfers over time |
 | | `screenshots` | the fixed screenshots against `tests/qa/baseline` |
