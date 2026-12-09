@@ -42,6 +42,7 @@
 #include "port/golf/camera_input.h"
 #include "port/golf/keymap.h"
 #include "port/hd_native.h"
+#include "port/options_frosted.h"
 #include "port/host.h"
 #include "port/runtime.h"
 #include "port/ui/ui_draw.h"
@@ -99,6 +100,7 @@ static struct {
   float pan_x, pan_y, wheel_acc;
   float left_x, left_y, right_x, right_y;
   int hint_flip;                    // the hints sit on the other edge, out of the cursor's way (render thread)
+  volatile int modal;               // a dialog or menu has the course view: the hints stay off its way (game thread sets)
   Hint hint[MAX_HINTS];
   int nhint;
   // render side
@@ -521,6 +523,7 @@ void controller_tick(void) {
   g.right_x = rx;
   g.right_y = ry;
   int on_course = camera_input_active();
+  g.modal = hd_ui_course_shown() && !on_course;
   float tx = on_course ? rx : 0, ty = on_course ? ry : 0;
   float tau = mods_get_int("camera.glide", 0) ? g.cfg.pan_glide_s : 0;   // camera.glide on: speed up and slow down softly
   float px = pad_ease(g.pan_x, tx, dt, tau), py = pad_ease(g.pan_y, ty, dt, tau);
@@ -680,6 +683,7 @@ static void draw(const HdUiFrame *f, void *user) {
   (void)user;
   int show_cursor = g.active;
   int show_hints = g.cfg_loaded && (g.active ? g.cfg.hints != 0 : g.cfg.hints == 2);
+  if (g.modal || opt_is_open()) show_hints = 0;   // never over a dialog or the Options page
   if ((!show_cursor && !show_hints) || g.ui_failed) return;
   SDL_Renderer *r = f->renderer;
   int tw = 0, th = 0;
