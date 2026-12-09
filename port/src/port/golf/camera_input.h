@@ -33,6 +33,10 @@ uint32_t camera_input_drag_serial(void);
 int camera_input_active(void);
 int camera_input_wasd(void);
 void camera_input_pan_key(int dir, int down);
+// The controller (controller.c): the right stick pans (each axis -1..1, the direction the view moves, screen y
+// down; 0, 0 lets go) and the triggers zoom (one step per call, + in) through the wheel's path.
+void camera_input_pan_analog(double ax, double ay);
+void camera_input_zoom_steps(int n);
 
 #ifdef __cplusplus
 }

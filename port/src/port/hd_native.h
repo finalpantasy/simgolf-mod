@@ -77,6 +77,9 @@ int hd_ui_add_input(HdUiInput input, void *user); // up to 8, the last added ask
 // The top layer (the Options page, card task-24): drawn after every other layer and asked first for input,
 // whatever was added when. One slot; returns 1 when set.
 int hd_ui_set_top(HdUiDraw draw, HdUiInput input, void *user);
+// The overlay (the controller's cursor and button hints, controller.c): drawn after the top layer, over everything. One slot.
+int hd_ui_set_overlay(HdUiDraw draw, void *user);
+int hd_ui_course_shown(void);                     // the presenter shows the course view (any thread)
 // Game thread: attaches a blob (up to HD_NOTE_MAX bytes) to the frame being
 // finished; the presenter hands it back as HdUiFrame.note together with the
 // picture it belongs to, so a layer can pin things to what is in the course

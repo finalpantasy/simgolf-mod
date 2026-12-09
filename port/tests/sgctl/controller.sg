@@ -1,0 +1,57 @@
+# Controller support (docs/CONTROLLER.md): injected pad events drive the virtual cursor, a click, the camera,
+# the pause action, and the mouse takes control back. Needs the native build and a game folder; runs hidden at
+# 1280x800 (the Steam Deck's screen). `expect last.` reads the command just before it, so pad_state is asked
+# again for each check.
+#   sgctl run port/tests/sgctl/controller.sg exe=build/native/golf.exe game=FOLDER
+launch exe=${exe} game=${game:} newgame=sandbox minutes=8 env="SIMGOLF_FRONTEND=original;SIMGOLF_DISPLAY=window=1280x800,display=windowed"
+bridge pad_state
+expect last.active == 0
+bridge pad_state
+expect last.hints == 0
+# the left stick moves the cursor: full right and a little down for 0.4 s
+bridge pad lx=1 ly=0.3 ms=400
+bridge pad_state
+expect last.active == 1
+bridge pad_state
+expect last.hints == 1
+bridge pad_state
+expect last.cx > 700
+bridge pad_state
+expect last.cy > 400
+bridge pad_state
+expect last.window_w == 1280
+# the right stick pans the camera
+set camera_tile_x=20 camera_tile_y=20
+sleep 600
+bridge pad rx=1 ms=700
+expect state.camera_tile_x != 20
+# A is a left click: the Frosted pause button of the HUD
+set paused_in_game=0
+bridge pad_cursor x=1138 y=43
+bridge pad button=a
+sleep 400
+expect state.paused_in_game == 1
+# X is the pause action again
+bridge pad button=x
+sleep 400
+expect state.paused_in_game == 0
+# the left trigger zooms out one step (4 -> 2), the right bumper rotates, the D-pad raises the game speed
+bridge pad lt=1 ms=300
+sleep 800
+peek 0x4c2844
+expect last.value == 2
+bridge pad button=rb ms=250
+sleep 800
+peek 0x5685f4
+expect last.value != 0
+bridge pad button=up
+sleep 500
+expect file:"options.ini" contains speed=2
+# the mouse takes over: cursor and hints hide
+bridge wmove x=300 y=300
+bridge pad_state
+expect last.active == 0
+bridge pad_state
+expect last.hints == 0
+expect log !contains crash:
+stop

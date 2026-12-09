@@ -13,6 +13,10 @@ typedef enum {
 // Default UI scale for a screen height (DESIGN_SYSTEM.md section 2):
 // height / 1080 rounded to 0.25, never below 0.75 (the 800x600 row).
 float ui_scale_for_height(int screen_h);
+// Handheld mode (hd_native.c: display.ui_scale=auto on a screen of 840 lines or fewer, or display.ui_scale=deck):
+// ui_scale_for_height never answers under 1.25.
+void ui_layout_set_handheld(int on);
+int ui_layout_handheld(void);
 
 // A token size at a scale, rounded to whole pixels (crisp edges).
 float ui_px(float scale, float v);

@@ -91,6 +91,7 @@
 #include "port/graphics_device.h"
 #include "port/graphics_adapter.h"
 #include "port/ui/ui_course_map.h"
+#include "port/ui/ui_layout.h"
 #include "port/hd_present_policy.h"
 #include "port/dialogs_frosted.h"
 #include "port/frontend_frosted.h"
@@ -236,6 +237,8 @@ static struct { HdUiDraw draw; void *user; } g_ui_layers[MAX_UI];
 static struct { HdUiInput input; void *user; } g_ui_inputs[MAX_UI];
 static volatile LONG g_n_ui_layers, g_n_ui_inputs, g_show_golf_ui = 1;
 static HdUiDraw g_top_draw;      // the top layer (hd_ui_set_top)
+static HdUiDraw g_overlay_draw;  // over the top layer: the controller cursor and button hints (hd_ui_set_overlay)
+static void *g_overlay_user;
 static HdUiInput g_top_input;
 static void *g_top_user;
 static volatile LONG g_shown_course;   // the render thread shows the course view (for input handlers)
@@ -292,6 +295,7 @@ static void set_key(const char *k, const char *v) {
   else if (!_stricmp(k, "ui_scale")) {
     if (!_stricmp(v, "auto")) g_cfg.ui_scale = 0;
     else if (!_stricmp(v, "fit")) g_cfg.ui_scale = -1;
+    else if (!_stricmp(v, "deck") || !_stricmp(v, "handheld")) g_cfg.ui_scale = -2;   // at least 1.25, on any screen
     else if (atof(v) >= 1 && atof(v) <= 16) g_cfg.ui_scale = atof(v);
   } else if (!_stricmp(k, "layers")) g_cfg.layers = atoi(v) != 0;
   else if (!_stricmp(k, "smooth")) g_cfg.smooth = atoi(v) != 0;
@@ -1418,7 +1422,7 @@ static Rect compose(Rt *t, SDL_Texture *target, int cw, int ch, int *sw, int *sh
   }
   InterlockedExchange(&g_shown_course, t->course_view);
   LONG n = g_n_ui_layers;
-  if (n || g_top_draw) {
+  if (n || g_top_draw || g_overlay_draw) {
     HdUiFrame f = {t->r, target, {d.x, d.y, d.w, d.h}, (float)k, *sw, *sh, t->course_view, now};
     f.layered = layered;
     f.slide_x = layered ? (float)ox : 0;
@@ -1442,6 +1446,11 @@ static Rect compose(Rt *t, SDL_Texture *target, int cw, int ch, int *sw, int *sh
     }
     if (g_top_draw) {
       g_top_draw(&f, g_top_user);
+      SDL_SetRenderTarget(t->r, target);
+      SDL_RenderSetClipRect(t->r, NULL);
+    }
+    if (g_overlay_draw) {
+      g_overlay_draw(&f, g_overlay_user);
       SDL_SetRenderTarget(t->r, target);
       SDL_RenderSetClipRect(t->r, NULL);
     }
@@ -1862,7 +1871,12 @@ void hd_native_prepare(int *w, int *h, unsigned *flags) {
   double s = g_cfg.ui_scale;
   if (out_w < 1 || out_h < 1) out_w = 800, out_h = 600;
   if (!cw) {
-    if (s == 0) s = fmax(1.0, floor(out_h / 720.0 * 4 + 1e-9) / 4);   // auto
+    // Handheld screens (Steam Deck 1280x800, 800 lines or fewer): 1.25, so the 800x600 game's text stays
+    // readable on a 7 inch panel (1.0 there is a 12 px label); "deck" asks for that on any screen.
+    int handheld = s == -2 || (s == 0 && out_h <= 840);
+    ui_layout_set_handheld(handheld);
+    if (s == 0 || s == -2) s = fmax(1.0, floor(out_h / 720.0 * 4 + 1e-9) / 4);   // auto
+    if (handheld && s < 1.25) s = 1.25;
     if (s < 0 || out_h / s < 600) s = out_h / 600.0;                   // fit: 600 high
     if (out_w / s > 4096) s = out_w / 4096.0;
     if (out_h / s > 4096) s = out_h / 4096.0;
@@ -2326,6 +2340,15 @@ int hd_ui_set_top(HdUiDraw draw, HdUiInput input, void *user) {
   g_top_draw = draw;   // published last: the render thread tests it
   return 1;
 }
+
+int hd_ui_set_overlay(HdUiDraw draw, void *user) {
+  if (!draw) return 0;
+  g_overlay_user = user;
+  g_overlay_draw = draw;   // published last: the render thread tests it
+  return 1;
+}
+
+int hd_ui_course_shown(void) { return (int)g_shown_course; }
 
 void hd_ui_note_set(const void *data, int size) {
   if (!data || size <= 0 || size > HD_NOTE_MAX) {

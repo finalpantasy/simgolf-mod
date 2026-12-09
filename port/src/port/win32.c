@@ -25,6 +25,12 @@
 #include "port/save_ratings.h"
 #include "port/golf/camera_input.h"
 void hud_note_script_click(int x, int y);   // golf/hud_hooks.c (task-30)
+#ifndef __EMSCRIPTEN__
+int controller_event(SDL_Event *e);   // controller.c: pad events, and the mouse events that hand control back
+void controller_tick(void);
+void controller_init(void);
+int controller_active(void);
+#endif
 #include "port/runtime.h"
 
 #define P(x) ((void *)(uintptr_t)(x))
@@ -179,6 +185,9 @@ void win_yield(int ms) {
   bridge_tick();
 #endif
   pump_sdl();
+#ifndef __EMSCRIPTEN__
+  controller_tick();   // the virtual cursor and the right stick, before the camera reads them
+#endif
   camera_input_tick();
   run_mm_timers();
 }
@@ -374,6 +383,7 @@ static void pump_sdl(void) {
   ) {
 #ifndef __EMSCRIPTEN__
     if (dbg_overlay_event(&e)) continue;    // the debug overlay's hotkey (task-113)
+    if (controller_event(&e)) continue;    // controller buttons and sticks (controller.c)
     extern int place_drag_event(SDL_Event *, int);
     if (place_drag_event(&e, 0)) {
       // The native UI saw the course press. Finish its button ownership even
@@ -720,10 +730,18 @@ nu ClipCursor(nu r) { API_TRACE(); (void)r; return 1; }
 nu SetCapture(nu h) { API_TRACE(); (void)h; return 0; }
 nu ReleaseCapture(void) { API_TRACE(); return 1; }
 
+void win_cursor_refresh(void) {   // the system cursor: the game wants it, and no controller cursor stands in for it
+#ifndef __EMSCRIPTEN__
+  SDL_ShowCursor(g_cursor_count >= 0 && !controller_active() ? SDL_ENABLE : SDL_DISABLE);
+#else
+  SDL_ShowCursor(g_cursor_count >= 0 ? SDL_ENABLE : SDL_DISABLE);
+#endif
+}
+
 nu ShowCursor(nu show) {
   API_TRACE();
   g_cursor_count += show ? 1 : -1;
-  SDL_ShowCursor(g_cursor_count >= 0 ? SDL_ENABLE : SDL_DISABLE);
+  win_cursor_refresh();
   return (nu)g_cursor_count;
 }
 
@@ -1243,6 +1261,9 @@ void win32_init(void) {
   SDL_Init(SDL_INIT_VIDEO);
   SDL_StopTextInput();
   SDL_StartTextInput();
+#ifndef __EMSCRIPTEN__
+  controller_init();
+#endif
   gdi_init();
   g_last_yield = port_now_ms();
 }

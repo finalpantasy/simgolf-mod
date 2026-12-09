@@ -36,6 +36,7 @@
 #include "port/staff.h"
 #include "port/roster.h"
 #include "port/host.h"
+#include "port/controller.h"
 #include "port/runtime.h"
 #include "mods/mods.h"
 #include "mods/living_club.h"
@@ -492,6 +493,39 @@ static void sdl_text(const char *s) {
   SDL_PushEvent(&e);
 }
 
+// Controller events (the bridge's pad command): the SDL events a real pad sends, with no device behind
+// them (which = -1), so controller.c handles them as it does a real one.
+static void sdl_pad_axis(int axis, int value) {
+  SDL_Event e = {0};
+  e.type = SDL_CONTROLLERAXISMOTION;
+  e.caxis.which = -1;
+  e.caxis.axis = (Uint8)axis;
+  e.caxis.value = (Sint16)value;
+  SDL_PushEvent(&e);
+}
+
+static void sdl_pad_button(int button, int down) {
+  SDL_Event e = {0};
+  e.type = down ? SDL_CONTROLLERBUTTONDOWN : SDL_CONTROLLERBUTTONUP;
+  e.cbutton.which = -1;
+  e.cbutton.button = (Uint8)button;
+  e.cbutton.state = down ? SDL_PRESSED : SDL_RELEASED;
+  SDL_PushEvent(&e);
+}
+
+static int pad_button_from_name(const char *n) {
+  static const struct { const char *name; int sdl; } alias[] = {
+      {"ls", SDL_CONTROLLER_BUTTON_LEFTSTICK}, {"rs", SDL_CONTROLLER_BUTTON_RIGHTSTICK},
+      {"lb", SDL_CONTROLLER_BUTTON_LEFTSHOULDER}, {"rb", SDL_CONTROLLER_BUTTON_RIGHTSHOULDER},
+      {"up", SDL_CONTROLLER_BUTTON_DPAD_UP}, {"down", SDL_CONTROLLER_BUTTON_DPAD_DOWN},
+      {"left", SDL_CONTROLLER_BUTTON_DPAD_LEFT}, {"right", SDL_CONTROLLER_BUTTON_DPAD_RIGHT},
+      {"menu", SDL_CONTROLLER_BUTTON_START}, {"view", SDL_CONTROLLER_BUTTON_BACK}};
+  for (size_t i = 0; i < sizeof alias / sizeof alias[0]; i++)
+    if (!_stricmp(n, alias[i].name)) return alias[i].sdl;
+  SDL_GameControllerButton b = SDL_GameControllerGetButtonFromString(n);
+  return b == SDL_CONTROLLER_BUTTON_INVALID ? -1 : (int)b;
+}
+
 static int mem_ok(uintptr_t a, size_t n, int write);
 
 // The delivery state of the last key or text act: 0 = delivered and taken,
@@ -552,6 +586,8 @@ static void run_acts(void) {
       case 'K': sdl_key(a->text, 1); break;
       case 'L': sdl_key(a->text, 0); break;
       case 't': sdl_text(a->text); break;
+      case 'A': sdl_pad_axis(a->x, a->y); break;
+      case 'B': sdl_pad_button(a->x, a->y); break;
     }
     g_act_next = now + a->after_ms;
     g_gate_presents = g_presents + (unsigned)a->frames;
@@ -1205,6 +1241,53 @@ static void run_cmd(int ci, const char *line) {
       add_pending(ci, id, WAIT_INPUT, g_acts_queued);
       return;
     }
+  } else if (!strcmp(cmd, "pad")) {
+    // Injects controller events (docs/CONTROLLER.md). Axes: lx ly rx ry lt rt, -1..1 (triggers 0..1), held for
+    // ms (default 300) and then let go unless hold=1. Buttons: button=a|b|x|y|lb|rb|ls|rs|up|down|left|right|
+    // start|back, state=tap (default) | down | up, ms = how long a tap is held (default 80).
+    static const char *const axis_key[6] = {"lx", "ly", "rx", "ry", "lt", "rt"};
+    static const int axis_id[6] = {SDL_CONTROLLER_AXIS_LEFTX, SDL_CONTROLLER_AXIS_LEFTY, SDL_CONTROLLER_AXIS_RIGHTX,
+                                   SDL_CONTROLLER_AXIS_RIGHTY, SDL_CONTROLLER_AXIS_TRIGGERLEFT, SDL_CONTROLLER_AXIS_TRIGGERRIGHT};
+    char bname[32] = "", state[16] = "tap";
+    int has_button = jstr(&o, "button", bname, sizeof bname) && bname[0];
+    jstr(&o, "state", state, sizeof state);
+    int ms = (int)jnum_or(&o, "ms", has_button ? 80 : 300);
+    if (ms < 0) ms = 0;
+    if (ms > 20000) ms = 20000;
+    unsigned before = g_acts_queued;
+    if (has_button) {
+      int sb = pad_button_from_name(bname);
+      if (sb < 0) { reply_err(ci, id, "pad: unknown button \"%s\" (a b x y lb rb ls rs up down left right start back)", bname); return; }
+      if (!act_room(2)) { reply_err(ci, id, "input queue full (wait for the earlier input to finish)"); return; }
+      int tap = !_stricmp(state, "tap");
+      if (tap || !_stricmp(state, "down")) push_act_g('B', sb, 1, 0, NULL, tap ? ms : 0, 0, 0);
+      if (tap || !_stricmp(state, "up")) push_act_g('B', sb, 0, 0, NULL, 30, 0, 0);
+    } else {
+      int idx[6], val[6], n = 0;
+      for (int i = 0; i < 6; i++) {
+        double v = jnum_or(&o, axis_key[i], 9);
+        if (v > 1.5 || v < -1.5) continue;
+        idx[n] = axis_id[i];
+        val[n++] = (int)floor((v < -1 ? -1 : v > 1 ? 1 : v) * 32767.0 + 0.5);
+      }
+      if (!n) { reply_err(ci, id, "pad: give button=a, or axes lx ly rx ry lt rt (-1..1)"); return; }
+      int hold = (int)jnum_or(&o, "hold", 0);
+      if (!act_room(2 * n)) { reply_err(ci, id, "input queue full (wait for the earlier input to finish)"); return; }
+      for (int i = 0; i < n; i++) push_act_g('A', idx[i], val[i], 0, NULL, i + 1 == n ? ms : 0, 0, 0);
+      if (!hold) for (int i = 0; i < n; i++) push_act_g('A', idx[i], 0, 0, NULL, 30, 0, 0);
+    }
+    add_pending(ci, id, WAIT_INPUT, g_acts_queued);
+    (void)before;
+    return;
+  } else if (!strcmp(cmd, "pad_cursor")) {
+    controller_set_cursor((int)jnum_or(&o, "x", 0), (int)jnum_or(&o, "y", 0));
+    bput(&b, ",\"ok\":true", 10);
+  } else if (!strcmp(cmd, "pad_state")) {
+    ControllerState s;
+    controller_state(&s);
+    bprintf(&b, ",\"ok\":true,\"active\":%d,\"pads\":%d,\"cx\":%d,\"cy\":%d,\"window_w\":%d,\"window_h\":%d,\"left_x\":%.3f,\"left_y\":%.3f,\"right_x\":%.3f,\"right_y\":%.3f,\"buttons\":%u,\"hints\":%d",
+            s.active, s.pads, s.cursor_x, s.cursor_y, s.window_w, s.window_h, s.left_x, s.left_y, s.right_x, s.right_y,
+            s.buttons, s.hints_visible);
   } else if (!strcmp(cmd, "peek")) {
     cmd_peek(ci, id, &o, &b);
     if (!b.n) return;

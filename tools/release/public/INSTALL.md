@@ -107,6 +107,28 @@ bash setup.sh --game-dir ~/SimGolf --nocd ~/Downloads/golf.exe
 
 If Steam is not installed, a system `wine` works too (`WINE=/path/to/wine bash setup.sh ...`).
 
+### Controller on the Steam Deck
+
+The Deck's own controls work as a gamepad, with no setup beyond step 5. The game
+reads them through SDL, which Proton passes through from Steam Input.
+
+- Left stick moves the cursor (hold the left stick button for fine control), right
+  stick pans the course, **A** clicks, **B** cancels, **X** pauses, **Y** shows
+  golfer names, the triggers zoom, the bumpers rotate, the D-pad changes game
+  speed, **Menu** opens Options. A list of buttons shows on screen while you use
+  the controller and hides when you touch the screen or a trackpad.
+- In Steam, open the game's Properties, Controller, and leave Steam Input on
+  Default or Enabled with a **Gamepad** layout (the default Deck template, or
+  "Gamepad with Mouse Trackpad"). Do not pick "Keyboard (WASD) and Mouse": then the
+  game sees keys instead of a gamepad and the cursor stays on the touchscreen
+  and trackpads.
+- Text and buttons are bigger on the Deck's 1280x800 screen on their own. To
+  change that, use Options, Graphics, Interface size (Handheld forces it on any
+  screen).
+- To change what a button does, add a `[controller]` section to `mods.ini`,
+  for example `btn_y=clubhouse`. The full list is in `docs/CONTROLLER.md` of the
+  source repository.
+
 ## Updating from 0.1.4, 0.1.5 or 0.1.6
 
 Download the new release ZIP, unzip it fully, close the game and run Setup.cmd.

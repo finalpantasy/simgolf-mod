@@ -374,6 +374,7 @@ static char g_eat_text;          // the text event that follows a taken key
 static double g_eat_text_until;
 static double g_acc_x, g_acc_y, g_last_tick;
 static int g_pending_zoom;       // wheel notches not yet handed to the game
+static double g_analog_x, g_analog_y;   // the controller's right stick: the view's direction, -1..1 (screen y down)
 
 static int key_index(SDL_Scancode sc) {
   for (int k = 0; k < K_N; k++)
@@ -389,6 +390,8 @@ static void keys_pan(double now) {
   double vx = 0, vy = 0;
   for (int k = 0; k < K_N; k++)
     if (g_held[k]) { vx += k_dx[k]; vy += k_dy[k]; }
+  vx -= g_analog_x;   // content moves opposite to the view
+  vy -= g_analog_y;
   if ((vx == 0 && vy == 0) || !course_active(now)) return;
   double tx, ty;
   if (hd_ui_subtile()) {
@@ -456,6 +459,18 @@ int camera_input_active(void) {
   scan_trace(now);
   return course_active(now);
 }
+
+// The controller's right stick (controller.c): the view moves this way, each axis -1..1, at pan_speed times the
+// tilt (the dead zone and the glide easing are applied there). 0, 0 lets go.
+void camera_input_pan_analog(double ax, double ay) {
+  if (!cfg.loaded) load_settings();
+  if (ax == 0 && ay == 0 && (g_analog_x != 0 || g_analog_y != 0) && !any_held()) g_acc_x = g_acc_y = 0;
+  g_analog_x = ax;
+  g_analog_y = ay;
+}
+
+// Zoom steps from the controller (triggers): the wheel's own path, so the zoom glide and the anchor apply.
+void camera_input_zoom_steps(int n) { g_pending_zoom += n; }
 
 int camera_input_wasd(void) {
   if (!cfg.loaded) load_settings();
@@ -596,7 +611,7 @@ void camera_input_tick(void) {
     g_click_up_at = 0;
     push_button(SDL_BUTTON_RIGHT, 0, g_click_x, g_click_y);
   }
-  if (any_held()) keys_pan(now);
+  if (any_held() || g_analog_x != 0 || g_analog_y != 0) keys_pan(now);
   g_last_tick = now;
   if (g_remapped && hd_ui_zoom_map_hook && !hd_ui_zoom_map_hook(NULL, NULL)) {
     // the zoom glide is over: golf has had a remapped pointer; hand it the real one

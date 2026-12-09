@@ -39,7 +39,7 @@ typedef struct {
   const char *key;      // mods store key ("section.key")
   const char *ini;      // golf.ini key that sets the default when the store has no value (or NULL)
   int n;                // OT_SEG: choices
-  const char *vals[6], *names[6], *vdesc[6];   // vdesc: the line under the label for that choice (else desc)
+  const char *vals[8], *names[8], *vdesc[8];   // vdesc: the line under the label for that choice (else desc)
   const char *def;      // value when nothing sets it
   float lo, hi, step;   // OT_SLIDER
   const char *unit;
@@ -84,8 +84,8 @@ static const Row k_graphics[] = {
     {.type = OT_TOGGLE, .label = "V-sync", .key = "display.vsync", .ini = "vsync", .def = "1", .restart = 1,
      .desc = "Waits for the monitor so the picture never tears."},
     {.type = OT_SEG, .label = "Interface size", .key = "display.ui_scale", .ini = "ui_scale", .def = "auto", .restart = 1,
-     .desc = "Auto shows more course on larger screens. Closer restores the original framing for a larger view. Restart to apply.",
-     .n = 6, .vals = {"auto", "1", "1.5", "2", "3", "fit"}, .names = {"Auto", "1x", "1.5x", "2x", "3x", "Closer"}},
+     .desc = "Auto shows more course on larger screens and enlarges the text on handheld screens like the Steam Deck. Handheld does that on any screen. Closer restores the original framing for a larger view. Restart to apply.",
+     .n = 7, .vals = {"auto", "deck", "1", "1.5", "2", "3", "fit"}, .names = {"Auto", "Handheld", "1x", "1.5x", "2x", "3x", "Closer"}},
     {.type = OT_SEG, .label = "Sharpness", .key = "display.filter", .ini = "filter", .def = "sharp", .restart = 1,
      .desc = "How the picture is scaled to your screen.",
      .n = 4, .vals = {"sharp", "smooth", "nearest", "integer"}, .names = {"Sharp", "Smooth", "Blocky", "Whole steps"}},
@@ -224,6 +224,14 @@ static const Row k_controls[] = {
      .desc = "The course moves when the pointer touches the edge of the screen, as in the original."},
     {.type = OT_SLIDER, .label = "Key pan speed", .key = "camera.pan_speed", .def = "900", .lo = 300, .hi = 2400, .step = 100,
      .unit = " px/s", .desc = "How fast the pan keys move the course."},
+    {.type = OT_HEAD, .label = "Controller"},
+    {.type = OT_TOGGLE, .label = "Controller support", .key = "controller.enabled", .def = "1", .restart = 1,
+     .desc = "Left stick moves the cursor, right stick pans, A clicks, B cancels. Buttons are set in mods.ini [controller]."},
+    {.type = OT_SEG, .label = "Button hints", .key = "controller.hints", .def = "auto",
+     .desc = "Auto shows the button list while a controller is in use and hides it when you touch the mouse.",
+     .n = 3, .vals = {"auto", "on", "off"}, .names = {"Auto", "Always", "Never"}},
+    {.type = OT_SLIDER, .label = "Cursor speed", .key = "controller.cursor_speed", .def = "1000", .lo = 300, .hi = 2400, .step = 100,
+     .unit = " px/s", .desc = "How fast the left stick moves the cursor at a full push. Hold the left stick button for fine control."},
     {.type = OT_HEAD, .label = "Keys for each action"},
 };
 
