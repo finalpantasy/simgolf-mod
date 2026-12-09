@@ -22,6 +22,7 @@ extern void golf_register_overrides(void);
 #ifndef __EMSCRIPTEN__
 #include <stdlib.h>
 #include "mods/mdata.h"
+#include "port/prof_sampler.h"
 #endif
 
 // golf.exe v1.02 addresses
@@ -80,6 +81,7 @@ static int game_main(void) {
   run_initializers("golf C++", GOLF_CXX_INIT_BEGIN, GOLF_CXX_INIT_END, GOLF_CODE_END);
 #ifndef __EMSCRIPTEN__
   mdata_init(__argc, __argv);   // task-19: data tables and the mods' changes to them
+  port_prof_start();
 #endif
   uint32_t r = icall_lookup(GOLF_WINMAIN)(PORT_GOLF_BASE, 0, (uint32_t)(uintptr_t)"", 10,
                                           0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);

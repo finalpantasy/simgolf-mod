@@ -82,7 +82,13 @@ fn run(gen: &Path, list: &Path) -> Result<(), String> {
         let hit = sources.iter().position(|(_, s, _)| find_function(s, func).is_some())
             .ok_or(format!("{func}: definition not found in {}", gen.display()))?;
         let (path, src, dirty) = &mut sources[hit];
+        // Generated files written on Windows have CRLF line ends; patch texts use \n.
+        let crlf = src.contains("\r\n");
+        let fix = |t: &str| -> String {
+            if crlf && !t.contains("\r\n") { t.replace('\n', "\r\n") } else { t.to_string() }
+        };
         for (old, new, entry) in pairs {
+            let (old, new) = (&fix(old), &fix(new));
             let span = find_function(src, func).unwrap();
             let body = &src[span.start..span.end];
             if !new.is_empty() && body.contains(new.as_str()) { present += 1; continue; }

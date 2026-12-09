@@ -41,7 +41,7 @@ if(SIMGOLF_RELEASE)
   add_link_options(/PDBALTPATH:golf.pdb)
 endif()
 add_executable(golf WIN32
-  src/port/port_main.c src/port/runtime.c src/port/crt.c src/port/win32.c src/port/gdi.c
+  src/port/port_main.c src/port/prof_sampler.c src/port/runtime.c src/port/crt.c src/port/win32.c src/port/gdi.c
   src/port/imports.c
   src/port/host_win32.c src/port/fs_native.c src/port/harness.c src/port/bridge.c src/compat/msvc/dirent.c
   src/platform/terrain_dll.cpp src/platform/terrain_gl.cpp src/platform/terrain_bridge.cpp
@@ -153,7 +153,7 @@ set_property(SOURCE ${SIMGOLF_JGLD_OVERRIDES} APPEND PROPERTY INCLUDE_DIRECTORIE
 # not follow, e.g. FUN_00462020 on the course-site screen). wasm locals are
 # zero there; x86 stack garbage crashed.
 set_source_files_properties(${SIMGOLF_GEN_SRC} ${SIMGOLF_GOLF_OVERRIDES} ${SIMGOLF_JGLD_OVERRIDES}
-  PROPERTIES COMPILE_OPTIONS "-w;/O1;/clang:-ftrivial-auto-var-init=zero;-Wno-error=int-conversion;-Wno-error=incompatible-pointer-types;-Wno-error=implicit-function-declaration;-Wno-error=incompatible-function-pointer-types;-Wno-error=return-type")
+  PROPERTIES COMPILE_OPTIONS "-w;/O2;/clang:-ftrivial-auto-var-init=zero;-Wno-error=int-conversion;-Wno-error=incompatible-pointer-types;-Wno-error=implicit-function-declaration;-Wno-error=incompatible-function-pointer-types;-Wno-error=return-type")
 
 # Link: the exe sits at 0x60000000, away from the images at 0x00400000 and
 # 0x10000000 (host_win32.c); SDL2.dll loads on first use, after the ranges are

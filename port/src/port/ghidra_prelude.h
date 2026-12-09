@@ -10,6 +10,7 @@
 #include "port/golf/placement_animation.h"
 #include "port/golf/save_cancel.h"
 #include "port/golf/re_bounds.h"
+#include "port/golf/fast_scan.h"
 #include "port/golf/path_queue.h"
 #include "port/golf/shot_preview.h"
 #include "port/camera_tiles.h"

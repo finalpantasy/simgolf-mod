@@ -85,6 +85,9 @@ fn err<T>(s: impl Into<String>) -> Result<T, String> {
     Err(s.into())
 }
 
+/// Milliseconds from the last click to the first game tick of the new course (polled every 20 ms).
+static READY_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 impl Ctx {
     pub fn new() -> Ctx {
         let repo = inst::repo_root();
@@ -450,9 +453,10 @@ impl Ctx {
         let t0 = Instant::now();
         let first = self.b()?.peek_i(TICK, "u32")?;
         while t0.elapsed() < Duration::from_secs(secs) {
-            std::thread::sleep(Duration::from_millis(400));
+            std::thread::sleep(Duration::from_millis(20));
             let t = self.b()?.peek_i(TICK, "u32")?;
             if t != first && t > 0 {
+                READY_MS.store(t0.elapsed().as_millis() as u64, std::sync::atomic::Ordering::Relaxed);
                 std::thread::sleep(Duration::from_millis(1500));
                 return Ok(t0.elapsed().as_secs_f64());
             }
@@ -523,7 +527,8 @@ impl Ctx {
             std::thread::sleep(Duration::from_millis(3000));
         }
         let s = self.wait_course(60)?;
-        Ok(json!({"mode": mode, "seconds": s, "state": self.summary()}))
+        let ready = READY_MS.load(std::sync::atomic::Ordering::Relaxed);
+        Ok(json!({"mode": mode, "seconds": s, "ready_ms": ready, "state": self.summary()}))
     }
 
     /// Yellow price pins on the site screen (blobs of 40..160 pixels right of x=380).
