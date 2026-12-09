@@ -18,7 +18,7 @@ it on your PC and nothing from it ever leaves your computer.
 
 [Download for Windows](https://github.com/finalpantasy/simgolf-mod/releases/latest) | [Installation help](INSTALL.md)
 
-Version **0.1.43** adds a full RGB clothing picker for golfers, stops new arrivals from replacing golfers still on the course, and starts new courses faster. It keeps everything from 0.1.42, including safer course purchases. See the [changelog](CHANGELOG.md) for details.
+Version **0.1.44** adds the clothing color picker to the Original-style golfer profile page and makes a fresh clone buildable. It keeps everything from 0.1.43, including the RGB clothing picker on the Frosted Mint page, the arrival fix and faster new courses. See the [changelog](CHANGELOG.md) for details.
 
 ## New features and improvements over vanilla
 

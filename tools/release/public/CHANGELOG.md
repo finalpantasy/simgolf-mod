@@ -1,3 +1,12 @@
+## 0.1.44 - 2026-12-09
+
+Clothing colors on the Original-style golfer page, and a sturdier build for modders.
+
+- The Original-style golfer profile page now has the clothing color picker too. A "Clothes: any color" row of Shirt, Pants and Hat buttons sits under the bio, each with a swatch of the chosen color, and opens the same picker in the page's cream and navy colors. Your choices share one save file with the Frosted Mint page, so they carry over when you switch styles. [appearance] rgb_picker=0 hides the buttons on both pages.
+- Large new courses start with less work: terrain normals and heights are computed once and reused while the course is generated.
+- Screenshots saved with a .png name are now real PNG files.
+- Developer tools: a fresh clone can now be built from the repository (see docs/BUILDING.md and tools/bootstrap.sh), sgctl scripts gained repeat/until loops and bit tests, and a scripted nine-hole tournament test checks the arrival fix from 0.1.43.
+
 ## 0.1.43 - 2026-12-08
 
 Golfer clothing colors, a fix for vanishing golfers, and faster new courses.
