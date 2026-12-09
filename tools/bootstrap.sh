@@ -62,7 +62,7 @@ case "$cmd" in
       zip=$(ls "$d"/*.zip | head -1)
     fi
     t=$(mktemp -d)
-    "$TAR" -xf "$zip" -C "$t" --wildcards '*/app/ui/portraits/*' '*/app/ui/characters/*' '*/app/ui/clubhouse/*'
+    "$TAR" -xf "$zip" -C "$t" '*/app/ui/portraits/*' '*/app/ui/characters/*' '*/app/ui/clubhouse/*'
     r=$(ls -d "$t"/*/app/ui | head -1)
     mkdir -p art_local
     for f in portraits characters clubhouse; do
