@@ -1,0 +1,58 @@
+# Tournament with the 0.1.43 arrival-slot fix (0.1.44 check): a whole SGA tournament, played hands-off.
+#   sgctl run port/tests/sgctl/tournament.sg exe=build/release/golf.exe game=FOLDER save="Showcase Resort.sve" [fix=1|0] [overwrite=contains]
+# Flow: start the tournament the way the "Great, let the games begin" button does (FUN_0046c970 builds the
+# field: two golfers per open hole, shotgun start), accept the preparation screen, then play the player's
+# shots (a click on the map; the shot is straight) until the game clears the tournament flag 0x200000 (results
+# done; FUN_0046d0c0 -> FUN_0046d040 refills the course through createGolfer(1), the call the arrival fix
+# changes). Holes 10 to 18 are switched off (par 0, open holes 9) so the tournament is a 9-hole one: 18 golfers,
+# about 22,000 ticks, 4 to 5 minutes at turbo. Delete the pokes marked "9 holes" for the full 18-hole tournament (36
+# golfers, about 44,000 ticks: 8 to 10 minutes, right at the 10-minute game limit).
+# fix=0 sets [fixes] arrival_slots=0 (the original) for a side-by-side run; with it add overwrite=contains.
+# Screens: skills are set to 1 each (as tests/native/pro_screens.mjs does) so no skill-point screen opens. Never
+# `advance` while a screen is open: it leaves x1000 turbo on and the modal screens then draw 0.1 frames/s.
+launch exe=${exe} game="${game:}" save="${save}" minutes=10 env="SIMGOLF_ARRIVAL_LOG=1" mods="[fixes]\narrival_slots=${fix:1}"
+poke 0x567b04 i32 500
+poke 0x5a5a04 u8 1
+poke 0x5a5a05 u8 1
+poke 0x5a5a06 u8 1
+poke 0x5a5a07 u8 1
+poke 0x5a5a08 u8 1
+poke 0x5a5a09 u8 1
+poke 0x5a5a0a u8 1
+poke 0x5a5a0b u8 1
+poke 0x5a5a0c u8 1
+poke 0x5a5a0d u8 1
+poke 0x4c2c9c u16 0x3ff
+# 9 holes: par 0 on holes 10..18 (hole k is at 0x575ab0 + k*0x208), open holes + 1 = 10
+poke 0x576f00 u8 0
+poke 0x577108 u8 0
+poke 0x577310 u8 0
+poke 0x577518 u8 0
+poke 0x577720 u8 0
+poke 0x577928 u8 0
+poke 0x577b30 u8 0
+poke 0x577d38 u8 0
+poke 0x577f40 u8 0
+poke 0x5685f0 i32 10
+call 0x46c970
+expect state.game_flags & 0x200000
+expect count:golfer >= 18
+step frames=40
+click 618 218
+step frames=40
+resume
+speed x=1000 turbo=1
+repeat 600 until state.game_flags !& 0x200000
+?click 530 400
+?advance ticks=110
+end
+expect state.game_flags !& 0x200000
+expect count:golfer >= 18
+# The refill put 36 golfers in slots 0..35 and the counter is at 36. Point it back at slot 8 before each of the
+# next arrivals (a counter wrap, about 116 arrivals later in a real game) so they meet a busy slot: the fix skips
+# it (log "arrival: skipped"), the original wipes a golfer who is still playing (log "arrival: OVERWRITE").
+repeat 6
+poke 0x59ae7c i32 8
+?advance ticks=250
+end
+expect log ${overwrite:!contains} arrival: OVERWRITE

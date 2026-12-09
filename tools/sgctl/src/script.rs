@@ -78,16 +78,70 @@ pub fn run(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if let Some(b) = &base {
         std::env::set_var("SGCTL_SCRIPT_DIR", b);
     }
-    for (n, line) in commands(&text).iter().enumerate() {
+    let cmds = commands(&text);
+    let mut i = 0;
+    let mut n = 0;
+    'script: while i < cmds.len() {
+        let line = &cmds[i];
         let toks = split_line(line);
+        // `repeat N [until <expect words>]` ... `end`: runs the block up to N times, and stops early
+        // once the `until` check passes (tried after each pass). A block line starting with `?` may fail
+        // (a stalled clock behind a dialog, an extra click); nothing else in a block is forgiven.
+        if toks.first().map(String::as_str) == Some("repeat") {
+            let count = toks.get(1).and_then(|t| parse_num(t)).ok_or("repeat <count> [until <ref> <op> <value>]")? as usize;
+            let until: Vec<String> = match toks.iter().position(|t| t == "until") {
+                Some(p) => toks[p + 1..].to_vec(),
+                None => vec![],
+            };
+            let end = (i + 1..cmds.len()).find(|&k| cmds[k] == "end").ok_or("repeat without end")?;
+            let body = &cmds[i + 1..end];
+            let mut passes = 0;
+            for _ in 0..count {
+                passes += 1;
+                for bl in body {
+                    let (soft, bl) = match bl.strip_prefix('?') {
+                        Some(r) => (true, r.trim()),
+                        None => (false, bl.as_str()),
+                    };
+                    let (cmd, args) = parse(&split_line(bl));
+                    if let Err(e) = ctx.exec(&cmd, &args) {
+                        if !soft {
+                            steps.push(format!("FAIL repeat `{bl}`  ->  {e}"));
+                            fails += 1;
+                            if failed.is_none() {
+                                failed = Some(format!("repeat step `{bl}`: {e}"));
+                            }
+                            if !keep_going {
+                                break 'script;
+                            }
+                        }
+                    }
+                }
+                if !until.is_empty() {
+                    let (cmd, args) = parse(&[vec!["expect".to_string()], until.clone()].concat());
+                    if ctx.exec(&cmd, &args).is_ok() {
+                        break;
+                    }
+                }
+            }
+            n += 1;
+            steps.push(format!("ok   {:>3} {line}  ->  {passes} passes", n));
+            i = end + 1;
+            continue;
+        }
+        n += 1;
+        i += 1;
+        let soft = line.starts_with('?');
+        let toks = if soft { split_line(line[1..].trim()) } else { toks };
         let (cmd, args) = parse(&toks);
         match ctx.exec(&cmd, &args) {
-            Ok(v) => steps.push(format!("ok   {:>3} {line}  ->  {}", n + 1, short(&v))),
+            Err(e) if soft => steps.push(format!("soft {:>3} {line}  ->  {e}", n)),
+            Ok(v) => steps.push(format!("ok   {:>3} {line}  ->  {}", n, short(&v))),
             Err(e) => {
-                steps.push(format!("FAIL {:>3} {line}  ->  {e}", n + 1));
+                steps.push(format!("FAIL {:>3} {line}  ->  {e}", n));
                 fails += 1;
                 if failed.is_none() {
-                    failed = Some(format!("step {} `{line}`: {e}", n + 1));
+                    failed = Some(format!("step {} `{line}`: {e}", n));
                 }
                 // continue=1 goes on past failed checks, never past a failed launch.
                 if !keep_going || cmd == "launch" {

@@ -961,6 +961,8 @@ pub fn compare(x: &Value, op: &str, v: &Value) -> bool {
             "<=" => a <= b,
             ">" => a > b,
             ">=" => a >= b,
+            "&" => (a as i64 & b as i64) != 0,
+            "!&" => (a as i64 & b as i64) == 0,
             _ => false,
         };
     }
