@@ -11,3 +11,4 @@ golf.course_purchase.json
 golf.clothing.json
 golf.arrival_slots.json
 golf.fast_scan.json
+golf.profile_sayings.json
