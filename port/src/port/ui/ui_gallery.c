@@ -1347,7 +1347,7 @@ static void pages_demo(RpSnap *s, int kind) {
       rp_demo_text(s, 580, 78, RP_AL_LEFT, 0, "Rounds played: 1");
     }
     static const char *const lab[6] = {"Signature saying...", "Made good shot...", "Too easy shot...", "Hard shot...", "Hit bad shot...", "Hit into the water..."};
-    static const char *const val[6] = {"Surf's up, dude.", "How'd you like that shot, Mary!", "This shot looks pretty easy.", "Eeek, I gotta stay away from the DATA(tees).", "Darn, I'm DATA(in the tees)!", "Nooooo, I'm in the drink!"};
+    static const char *const val[6] = {"Surf's up, dude.", "How'd you like that shot, Biff!", "This shot looks pretty easy.", "Eeek, I gotta stay away from the DATA(tees).", "Darn, I'm DATA(in the tees)!", "Nooooo, I'm in the drink!"};
     for (int i = 0; i < 6; i++) {
       rp_demo_text(s, 52, 271 + 16 * i, RP_AL_LEFT, i == 2 || i == 4 ? 0x7d08 : i == 1 ? 0x23e8 : 0, lab[i]);
       rp_demo_text(s, 412, 271 + 16 * i, RP_AL_LEFT, 0x6318, val[i]);

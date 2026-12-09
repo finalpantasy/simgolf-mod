@@ -1,0 +1,13 @@
+{
+ "comment": "0.1.45: the golfer profile page asks FUN_00469b00 for example sayings with slot 0x99 (the golfer on the page). The saying's PARTNER name came from slot 0x99 ^ 1 = 0x98, a scratch slot the page never fills, so a golfer's example said whatever that slot last held (Biff: Mary; Gary Golf's read right only because the slot was still his). For slot 0x99 the name now comes from the page's own golfer. Course golfers (slots below 0x98) keep their partner. The DATA(word) marks the profile page shows are removed for golf's own page in port/reports_game.c (unmark_data).",
+ "patches": {
+  "FUN_00469b00": [
+   ["\n  FUN_004676e0(param_4 ^ 1,0);", "\n  FUN_004676e0(param_4 == 0x99 ? param_4 : param_4 ^ 1,0);"]
+  ]
+ },
+ "gen_patches": {
+  "FUN_00469b00": [
+   ["\n  FUN_004676e0(param_4 ^ 1,0);", "\n  FUN_004676e0(param_4 == 0x99 ? param_4 : param_4 ^ 1,0);"]
+  ]
+ }
+}

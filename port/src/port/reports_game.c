@@ -609,10 +609,30 @@ static int rp_tc_original(int fn, char *s, int x, int y, uint32_t col) {
     default: return FUN_00404ad0(s, x, y, col);
   }
 }
+// The profile page asks golf for example sayings in a form that marks the swapped-in word: "DATA(fountain)" (golf wraps it
+// for the Frosted page, which shows the word in the accent colour). golf's own page has no such marking, so it draws
+// the word alone. Returns s, or buf holding s with each DATA(word) turned into word.
+static char *unmark_data(char *s, char *buf, size_t n) {
+  if (!s || !strstr(s, "DATA(")) return s;
+  size_t o = 0;
+  for (const char *p = s; *p && o + 1 < n;) {
+    const char *q = strncmp(p, "DATA(", 5) ? NULL : strchr(p + 5, ')');
+    if (q) {
+      for (const char *w = p + 5; w < q && o + 1 < n; w++) buf[o++] = *w;
+      p = q + 1;
+    } else {
+      buf[o++] = *p++;
+    }
+  }
+  buf[o] = 0;
+  return buf;
+}
 int rp_tc(int fn, char *s, int x, int y, uint32_t col) {
   RpItem *it = record(s, -1, x, y, fn < 2 ? RP_AL_CENTRE : RP_AL_LEFT, g_kind == RP_TOURNEY && y == 0x10);
   if (it) it->col = (uint16_t)col;
   if (g_on && g_kind == RP_SHOT_ANALYSIS) return 0;
+  char plain[1024];
+  if (g_kind == RP_PROFILE) s = unmark_data(s, plain, sizeof plain);
   return rp_tc_original(fn, s, x, y, col);
 }
 
