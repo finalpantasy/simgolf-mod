@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {advanceTicks} from './advance_ticks.mjs';
+let calls=[];
+const client=values=>({call:async(cmd,args)=>{calls.push({cmd,args});return {json:cmd==='get_state'?{tick:values.shift()}:undefined};}});
+await advanceTicks(client([10,10,14]),'g1',10,4,2000);
+assert.deepEqual(calls.slice(0,2).map(c=>c.cmd),['pause_at','resume']);
+assert.equal(calls[0].args.value,14);assert.ok(!calls.some(c=>c.cmd==='step'));
+console.log('ok stall preserves exact simulation target');
+calls=[];await assert.rejects(advanceTicks(client([15]),'g1',10,4,1000),/invalid tick/);assert.equal(calls.at(-1).cmd,'pause');console.log('ok overshoot fails and pauses');
+calls=[];await assert.rejects(advanceTicks(client([undefined]),'g1',10,4,1000),/invalid tick/);console.log('ok missing state fails');
+calls=[];await assert.rejects(advanceTicks(client([]),'g1',10,4,0),/stopped at tick/);assert.equal(calls.at(-1).cmd,'pause');console.log('ok timeout fails and pauses');
+await assert.rejects(advanceTicks(client([]),'g1',10,0),/positive tick count/);console.log('ok invalid count fails');
+console.log('PASS 5 tick-wait contracts');

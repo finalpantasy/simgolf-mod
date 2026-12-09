@@ -1,0 +1,10 @@
+# Fixture for the resolver/CLI identity tests (task-11).
+id = "rival"
+name = "Rival"
+version = "1.0.0"
+[incompatibilities]
+art_pack = "*"
+[settings]
+"ui.scale" = 3
+[touches.assets]
+"interface/titlebase.pcx" = "replace"

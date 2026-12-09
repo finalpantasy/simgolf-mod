@@ -1,0 +1,7 @@
+{
+  "merge": {
+    "grump": {"lines": {"good": ["Hmph."]}}
+  },
+  "append": {"grump.tags": ["active"]},
+  "remove": ["sunny"]
+}

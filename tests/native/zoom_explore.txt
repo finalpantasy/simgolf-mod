@@ -1,0 +1,46 @@
+windowmouse on
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 5000
+log step start
+move 400 300
+wait 800
+hdshot z0_rest.bmp
+pick 250 200
+pick 400 300
+pick 600 200
+log step out1
+wheel 250 200 -1
+wait 30
+hdshot z1_t30.bmp
+wait 50
+hdshot z1_t90.bmp
+wait 1000
+hdshot z1_rest.bmp
+pick 250 200
+pick 400 300
+pick 600 200
+log step out2
+wheel 250 200 -1
+wait 1000
+pick 250 200
+hdshot z2_rest.bmp
+log step in1
+wheel 250 200 1
+wait 40
+hdshot z3_t40.bmp
+wait 1000
+pick 250 200
+log step in2
+wheel 250 200 1
+wait 1000
+pick 250 200
+hdshot z4_rest.bmp
+quit 0

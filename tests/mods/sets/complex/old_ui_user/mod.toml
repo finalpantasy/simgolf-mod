@@ -1,0 +1,6 @@
+# Fixture for the resolver/CLI identity tests (task-11).
+id = "old_ui_user"
+name = "Old UI user"
+version = "1.0.0"
+[dependencies]
+ui_pack = "^1.0"

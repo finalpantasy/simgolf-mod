@@ -1,0 +1,6 @@
+# Fixture for the resolver/CLI identity tests (task-11).
+id = "core_lib"
+name = "Core library"
+version = "1.2.0"
+platform = "^1.0"
+provides = ["lib.core"]

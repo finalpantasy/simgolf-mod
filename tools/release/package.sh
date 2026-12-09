@@ -9,7 +9,7 @@ cd "$(dirname "$0")/../.."
 VER=${1:-$(cat tools/release/VERSION)}
 N=build/release
 . tools/env.sh
-[ -f build/gen/golf/golf_protos.h ] || { echo "build/gen missing: run tools/translate_gen.sh"; exit 3; }
+[ -f build/gen/golf/golf_protos.h ] || { echo "build/gen missing: run tools/bootstrap.sh gen <archive> (docs/BUILDING.md)"; exit 3; }
 tools/gen_patches.sh
 (cd port && cmake --preset release >/dev/null) && cmake --build build/release | tail -1
 for f in golf.exe SDL2.dll sgsetup.exe sgupdate.exe jgld-nops.json; do [ -f "$N/$f" ] || { echo "missing $N/$f: run tools/build_native.sh"; exit 3; }; done
@@ -26,7 +26,7 @@ cp "$N/golf.exe" "$A/Sim Golf Remastered.exe"
 cp -r "$N/fonts" "$A/"
 cp -r "$N/data/." "$A/data/"
 for family in portraits characters; do
-  [ -d "art_local/release-$family" ] || { echo "bundled $family assets missing"; exit 3; }
+  [ -d "art_local/release-$family" ] || { echo "bundled $family assets missing: run tools/bootstrap.sh art"; exit 3; }
   mkdir -p "$A/ui/$family"
   cp -r "art_local/release-$family/." "$A/ui/$family/"
 done
@@ -37,7 +37,7 @@ for ui_entry in "$N/ui/"*; do
   cp -r "$ui_entry" "$A/ui/"
 done
 if [ -f data/approved-clubhouse.json ]; then
-  [ -f art_local/release-clubhouse/index.tsv ] || { echo "approved clubhouse pack missing: copy app/ui/clubhouse from the release into art_local/release-clubhouse"; exit 3; }
+  [ -f art_local/release-clubhouse/index.tsv ] || { echo "approved clubhouse pack missing: run tools/bootstrap.sh art"; exit 3; }
   mkdir -p "$A/ui/clubhouse"
   cp -r art_local/release-clubhouse/. "$A/ui/clubhouse/"
 fi

@@ -1,0 +1,8 @@
+# Profiles for the sample conflict mods (task-11 tests).
+active = "samples"
+
+[profiles.samples]
+mods = ["pricier_greens", "members_discount"]
+
+[profiles.reversed]
+mods = ["members_discount", "pricier_greens"]

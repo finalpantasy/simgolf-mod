@@ -1,0 +1,35 @@
+# Smooth zoom (task-56): picks during a long glide (zoom_ms=1500), run by tests/native/zoom.sh.
+# The wheel zooms out at P = 250,200; once golf's picture at the new zoom is there the
+# glide plays for 1.5 s, and picks at P (the anchor: it must keep its tile and map to
+# itself) and at Q = 600,200 (far from it: it must map somewhere else) go through the
+# same mapping a click gets. After the glide the same picks are plain.
+windowmouse on
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 5000
+move 250 200
+wait 800
+log step before
+pick 250 200
+pick 600 200
+wheel 250 200 -1
+wait 700
+log step mid1
+pick 250 200
+pick 600 200
+wait 300
+log step mid2
+pick 250 200
+pick 600 200
+wait 2500
+log step after
+pick 250 200
+pick 600 200
+quit 0

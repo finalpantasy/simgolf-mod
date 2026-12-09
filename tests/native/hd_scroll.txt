@@ -1,0 +1,30 @@
+# task-3 step B: the terrain keeps up with scrolling on a wide canvas
+# (golf redraws a strip after small camera moves; hd_native.c's canvas is
+# wider than that strip). Edge scrolling on: SIMGOLF_CAMERA_INI=tests/native/camera_edge.ini;
+# canvas 1433x600 (3440x1440 picture).
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 5000
+move 500 300
+wait 500
+hdshot s0.bmp
+move 1432 300
+wait 1500
+wait 1500
+hdshot s1_right.bmp
+move 700 599
+wait 1200
+wait 1500
+hdshot s2_down.bmp
+move 0 300
+wait 2500
+wait 1500
+hdshot s3_left.bmp
+quit 0

@@ -1,0 +1,7 @@
+# Mod platform identity test (task-11): start, reach the title menu, quit.
+# golf.log then holds the startup mod report the test compares with modctl.
+move 400 300
+waitfile holemark.pcx 60000
+wait 1000
+shot title.bmp
+quit 0

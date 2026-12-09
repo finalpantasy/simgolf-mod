@@ -1,0 +1,10 @@
+# Fixture for the resolver/CLI identity tests (task-11).
+id = "art_pack"
+name = "Art pack"
+version = "1.0.0"
+platform = "^1.0"
+load_after = ["ui_pack"]
+[optional_dependencies]
+missing_extra = "*"
+[touches.assets]
+"Interface/TitleBASE.pcx" = "replace"

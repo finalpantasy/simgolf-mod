@@ -1,0 +1,45 @@
+# Camera controls on a busy course (task-15c), run by camera_controls.sh:
+# the showcase 18-hole resort with its golfers, copied into the run's saves as
+# "!Camera Busy" so it is the first row of the load list. Every "state-*" step
+# must move the camera.
+windowmouse on
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 180 80
+wait 3000
+click 380 122
+wait 1000
+click 632 553
+waitfile strata.bmp 60000
+wait 6000
+shot busy0_course.bmp
+log step state-busy-keys
+hold d 300
+wait 200
+hold a 300
+wait 1000
+hold s 300
+wait 200
+hold w 300
+wait 1000
+log step state-busy-drag
+drag 300 250 450 330 middle 10
+wait 500
+drag 450 330 300 250 middle 10
+wait 1000
+log step state-busy-wheel
+wheel 400 300 -1
+wait 1200
+shot busy1_zoomed_out.bmp
+log step state-busy-zoomed-out
+hold d 300
+wait 200
+hold a 300
+wait 300
+drag 300 250 450 330 middle 10
+wait 1000
+wheel 400 300 1
+wait 1200
+log step end
+quit 0

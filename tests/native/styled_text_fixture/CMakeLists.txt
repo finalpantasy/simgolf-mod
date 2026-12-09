@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.22)
+project(styled_text_contract C)
+add_executable(styled_text fixture.c ../../../port/src/port/golf/text.c)
+target_include_directories(styled_text PRIVATE . ../../../port/src)
+if(LEGACY_TEXT)
+  add_executable(styled_text_legacy fixture.c "${LEGACY_TEXT}")
+  target_include_directories(styled_text_legacy PRIVATE . ../../../port/src)
+endif()

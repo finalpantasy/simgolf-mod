@@ -1,0 +1,4 @@
+{
+  "set": {"alpha.cost": 300},
+  "mul": {"gamma.income": 2}
+}

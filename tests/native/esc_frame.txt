@@ -1,0 +1,22 @@
+# task-88: Esc in game opens the Frosted Mint Options menu; golf's old lavender frame must not show outside it (run by tests/native/esc_frame.sh). Same start as dialogs_menu.txt.
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 6000
+wclick 564 144
+wait 6000
+wclick 1000 304
+wait 3000
+wclick 1378 995
+waitfile strata.bmp 40000
+wait 8000
+hdshot esc_before.bmp
+log step esc
+wmove 800 400
+wait 500
+wclick 36 1044
+wait 1600
+wclick 277 1044
+wait 3000
+hdshot esc_menu.bmp
+log step done
+quit 0

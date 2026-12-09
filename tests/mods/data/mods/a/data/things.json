@@ -1,0 +1,6 @@
+{
+  "description": "mod a: sets, numbers, a label",
+  "set": {"alpha.cost": 100, "beta.name": "Bee", "gamma.label": "Gamma ray"},
+  "mul": {"*.cost": 0.5, "gamma.income": 1.5},
+  "add": {"alpha.income": 2}
+}

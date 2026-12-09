@@ -1,0 +1,27 @@
+# Map size (task-7/8): new game (Sandbox, San Diego site) to the course view
+# at the map_scale in SIMGOLF_MAP_SCALE, a shot, a minute of play, a shot.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 5000
+shot course.bmp
+wait 30000
+shot course_later.bmp
+# scroll the camera to the far corners (arrow keys move it a tile a step)
+key Right 120
+wait 2000
+shot corner_right.bmp
+key Down 120
+wait 2000
+shot corner_far.bmp
+key Left 240
+key Up 240
+wait 2000
+shot corner_near.bmp
+quit 0

@@ -1,0 +1,5 @@
+# Installed-game smoke (task-76): the title screen and then a course load from a player install.
+wait 12000
+shot install-title.bmp
+wait 1000
+quit 0

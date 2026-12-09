@@ -1,0 +1,5 @@
+# Fixture for the resolver/CLI identity tests (task-11).
+id = "broken"
+version = "1.0"
+[patch]
+"x.y" = { op = "explode", value = 1 }

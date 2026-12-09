@@ -1,0 +1,103 @@
+# task-27 evidence: the ORIGINAL look of the dialogs (run with SIMGOLF_DIALOGS=original), shots named like the native ones. Clicks at the original controls (window px = canvas px x 1.5).
+# ("Ocean's Edge 12 June 2001") through the original start menu (tests/native/dialogs.sh passes
+# ui.frontend=original). Window pixels at 1920x1080; the dock is closed to one button at (36,1044),
+# its last button (Menu) is at (277,1044). "log step X" comes BEFORE the action it names.
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 6000
+wclick 564 144
+wait 6000
+wclick 1000 304
+wait 3000
+wclick 1378 995
+waitfile strata.bmp 40000
+wait 8000
+log step menu
+wclick 36 1044
+wait 1600
+wclick 277 1044
+wait 3000
+hdshot o_menu.bmp
+wclick 231 906
+wait 4000
+hdshot o_prefs.bmp
+key Escape
+wait 1500
+log step rename
+key Escape
+wait 1200
+wclick 36 1044
+wait 1600
+wclick 277 1044
+wait 3000
+wclick 231 870
+wait 4000
+hdshot o_rename.bmp
+key Escape
+wait 3000
+log step exit
+key Escape
+wait 1200
+wclick 36 1044
+wait 1600
+wclick 277 1044
+wait 3000
+wclick 231 978
+wait 4000
+hdshot o_exit.bmp
+key Escape
+wait 3000
+log step info
+key Escape
+wait 1200
+wclick 36 1044
+wait 1600
+wclick 236 1044
+wait 4000
+hdshot o_info.bmp
+key Escape
+wait 3000
+log step hire
+key Escape
+wait 1200
+wclick 36 1044
+wait 1600
+wclick 196 1044
+wait 3000
+wclick 306 939
+wait 2400
+wclick 70 985
+wait 4000
+hdshot o_hire.bmp
+key Escape
+wait 3000
+log step hint
+key Escape
+wait 1200
+wclick 36 1044
+wait 1600
+wclick 76 1044
+wait 3000
+wclick 472 939
+wait 4000
+hdshot o_hint.bmp
+key Escape
+wait 3000
+log step load
+key Escape
+wait 1200
+wclick 36 1044
+wait 1600
+wclick 277 1044
+wait 3000
+wclick 231 762
+wait 5000
+hdshot o_load.bmp
+key Escape
+wait 3000
+log step map
+key F6
+wait 5000
+hdshot o_map.bmp
+log step done
+quit 0

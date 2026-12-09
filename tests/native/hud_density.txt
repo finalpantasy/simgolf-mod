@@ -1,0 +1,31 @@
+# task-30 / task-26b: one scene for comparing ui.hud_density (regular,
+# compact, minimal, compact_column) at 1920x1080 (and 3840x2160 with render=):
+# the course with the dock closed, the Course tray on Hazards (the v hotkey
+# picks the stream tool: the tray opens and its tab follows), then the
+# Buildings tray from the dock. tests/native/hud_density.sh replaces
+# BUILD_X BUILD_Y with the Buildings button of each layout (window pixels).
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 3000
+wclick 510 801
+wait 6000
+wmove 834 153
+wait 500
+wclick 834 153
+waitfile strata.bmp 30000
+wait 6000
+key Return
+wait 2000
+wmove 1300 300
+wait 1500
+hdshot closed.bmp
+type v
+wait 2500
+hdshot hazards.bmp
+log step buildings
+wclick BUILD_X BUILD_Y
+wait 2500
+wmove 1300 300
+wait 1200
+hdshot buildings.bmp
+quit 0

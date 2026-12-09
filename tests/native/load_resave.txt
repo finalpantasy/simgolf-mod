@@ -1,0 +1,25 @@
+# Second run on the same game folder: "Continue Saved Game", load the first
+# save in the list (Native Roundtrip), then save it again as "Native Reload".
+# tools/native_evidence.sh compares the two files.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 180 80
+wait 3000
+click 380 122
+wait 1000
+shot loadlist.bmp
+click 632 553
+waitfile strata.bmp 30000
+wait 4000
+shot loaded.bmp
+click 131 580
+wait 2000
+click 220 367
+wait 2000
+key Backspace 40
+text Native Reload
+key Return
+waitfile Reload.sve 20000
+wait 2000
+quit 0

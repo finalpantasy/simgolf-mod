@@ -1,0 +1,34 @@
+# task-3 B4: click-through on a canvas taller than 600 (run with
+# SIMGOLF_DISPLAY="render=1920x1080;ui_scale=auto": canvas 1280x720, the
+# bottom-left wheel 120 px lower than in 800x600). Wheel -> build course ->
+# sand trap tool -> drags at three places on the course (the start site is
+# random: one may be water); sand appears.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 6000
+move 640 250
+wait 1000
+hdshot b0_before.bmp
+shot b0_frame.bmp
+click 45 595
+wait 1500
+click 425 650
+wait 1500
+drag 600 240 720 240 left 12
+wait 1000
+drag 300 160 420 160 left 12
+wait 1000
+drag 900 380 1020 380 left 12
+wait 2500
+move 640 400
+wait 1500
+hdshot b1_after.bmp
+shot b1_frame.bmp
+quit 0

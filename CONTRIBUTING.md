@@ -13,7 +13,7 @@ The [modding guide](docs/modding/README.md) covers working text-file mods,
 recipes, manifests, data fields, testing and packaging. Start with
 [Your first mod](docs/modding/FIRST_MOD.md); it needs no compiler.
 
-For engine changes, read [Source development](docs/modding/SOURCE.md).
+For engine changes, read [Source development](docs/modding/SOURCE.md). To build and package a release from a clean clone see [docs/BUILDING.md](docs/BUILDING.md).
 It includes a tested standalone build of the mod validation helper and
 explains the current gaps in the public full-game build. The public export
 omits internal test sources and some build/QA helpers, so do not treat the

@@ -1,0 +1,37 @@
+# Smooth zoom (task-56): a frame strip of one wheel step in (zoom 2 to 4) toward the pointer,
+# for evidence (tests/native/zoom.sh --evidence builds the contact sheet).
+windowmouse on
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 5000
+move 250 200
+wait 800
+wheel 250 200 -1
+wait 1500
+hdshot s0.bmp
+wheel 250 200 1
+hdshot s1.bmp
+wait 15
+hdshot s2.bmp
+wait 15
+hdshot s3.bmp
+wait 15
+hdshot s4.bmp
+wait 15
+hdshot s5.bmp
+wait 15
+hdshot s6.bmp
+wait 15
+hdshot s7.bmp
+wait 15
+hdshot s8.bmp
+wait 1500
+hdshot s9.bmp
+quit 0

@@ -1,0 +1,6 @@
+{
+  "merge": {
+    "grump": {"name": "Grump", "share": 30, "tags": ["neat"], "lines": {"bad": ["Typical."]}},
+    "sunny": {"name": "Sunny", "lines": {"good": ["Lovely!"]}}
+  }
+}

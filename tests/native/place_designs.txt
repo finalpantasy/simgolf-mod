@@ -1,0 +1,104 @@
+# tests/native/place_designs.txt (cards task-96, task-97): the clubhouse cue and Rotate at course start,
+# then a landmark, a bench, a flower bed, a scenic tree and a bridge placed with a chosen design, through the
+# default Frosted Mint HUD (jwe) at 1920x1080. Sandbox, Dolphin Coast. "log step X" comes BEFORE the action;
+# golf.log "hud: state ... money M design D club C" lines are read after each step.
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 3000
+wclick 510 801
+wait 6000
+wmove 834 153
+wait 500
+wclick 834 153
+waitfile strata.bmp 30000
+wait 6000
+key Return
+wait 1500
+wmove 1300 300
+wait 1000
+log step baropen
+wclick 36 1044
+wait 1200
+log step extras
+wclick 76 1044
+wait 1500
+wclick 416 939
+wait 2000
+log step landmarks_tile
+wclick 269 980
+wait 1500
+hdshot pd_landmark_armed.bmp
+log step landmark_pick
+wclick 829 854
+wait 1500
+hdshot pd_landmark_picked.bmp
+log step landmark_place
+wclick 650 600
+wait 2500
+hdshot pd_landmark_placed.bmp
+log step reopen_bench
+wclick 36 1044
+wait 1200
+wclick 76 1044
+wait 1500
+log step bench_tile
+wclick 104 980
+wait 1500
+log step bench_pick
+wclick 940 854
+wait 1500
+hdshot pd_bench_picked.bmp
+log step bench_place
+wclick 780 300
+wait 2500
+hdshot pd_bench_placed.bmp
+log step reopen_flower
+wclick 36 1044
+wait 1200
+wclick 76 1044
+wait 1500
+log step flower_tile
+wclick 159 980
+wait 1500
+log step flower_pick
+wclick 1011 854
+wait 1500
+hdshot pd_flower_picked.bmp
+log step flower_place
+wclick 900 400
+wait 2500
+hdshot pd_flower_placed.bmp
+log step reopen_tree
+wclick 36 1044
+wait 1200
+wclick 76 1044
+wait 1500
+log step tree_tile
+wclick 379 980
+wait 1500
+log step tree_pick
+wclick 908 854
+wait 1500
+hdshot pd_tree_picked.bmp
+log step tree_place
+wclick 1020 300
+wait 2500
+hdshot pd_tree_placed.bmp
+log step reopen_bridge
+wclick 36 1044
+wait 1200
+wclick 76 1044
+wait 1500
+log step bridge_tile
+wclick 434 980
+wait 1500
+log step bridge_pick
+wclick 934 854
+wait 1500
+hdshot pd_bridge_picked.bmp
+log step bridge_place
+wclick 1200 650
+wait 2500
+hdshot pd_bridge_placed.bmp
+log step end
+quit 0

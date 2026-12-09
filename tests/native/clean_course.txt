@@ -1,0 +1,19 @@
+# A clean course picture (no HUD, old or new) at the window's size, for the
+# UI kit gallery's backdrop: run with mods.ini [ui] hud_show=0. Same new game
+# as hud_density.txt (Sandbox, Dolphin Coast).
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 3000
+wclick 510 801
+wait 6000
+wmove 834 153
+wait 500
+wclick 834 153
+waitfile strata.bmp 30000
+wait 6000
+key Return
+wait 2000
+wmove 1300 300
+wait 1500
+hdshot clean_course.bmp
+quit 0

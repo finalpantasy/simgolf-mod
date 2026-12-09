@@ -1,0 +1,39 @@
+# task-3 B4: the course view on a canvas taller than 600 (run with
+# SIMGOLF_DISPLAY="render=1920x1080;ui_scale=auto": canvas 1280x720, the
+# bottom-left wheel and its panels 120 px lower; the same at 1440p, 4K and
+# 3440x1440, whose auto canvases are 720 high too). Title shot, then opens the build-course
+# panel from the wheel, picks a tool, builds with it on the course, opens the
+# buildings and info panels; shots of each.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+hdshot title.bmp
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 6000
+move 640 300
+wait 1000
+hdshot t0_course.bmp
+click 45 595
+wait 2000
+hdshot t1_build.bmp
+move 640 300
+wait 1500
+hdshot t1b_build_hover_off.bmp
+key Escape
+wait 1000
+click 117 615
+wait 2000
+hdshot t2_buildings.bmp
+key Escape
+wait 1000
+click 74 672
+wait 2500
+hdshot t3_info.bmp
+key Escape
+wait 1500
+quit 0

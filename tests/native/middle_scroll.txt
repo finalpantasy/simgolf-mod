@@ -1,0 +1,50 @@
+# Real window events, including a release over the HUD.
+windowmouse on
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+click 330 85
+waitfile strata.bmp 30000
+wait 5000
+log scroll-test: start
+hddump motion.raw
+hdshot start.bmp
+press 400 300 middle
+move 200 300
+wait 400
+log scroll-test: hud move
+move 100 555
+wait 400
+release 100 555 middle
+wait 400
+log scroll-test: released
+move 600 300
+wait 800
+hdshot released.bmp
+log scroll-test: fast
+drag 600 300 50 300 middle 1
+wait 400
+drag 50 300 700 300 middle 1
+wait 400
+drag 700 300 300 300 middle 1
+wait 800
+log scroll-test: edge
+press 400 300 middle
+move 790 300
+wait 200
+move 10 300
+wait 200
+move 790 300
+wait 200
+move 10 300
+wait 200
+move 30 300
+wait 300
+release 30 300 middle
+wait 1000
+hdshot final.bmp
+hddump off
+wait 100
+quit 0

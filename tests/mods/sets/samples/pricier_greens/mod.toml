@@ -1,0 +1,18 @@
+# Sample mod for the conflict tests (task-11). It and members_discount both
+# set economy.green_fee_scale (a conflict: the later one in load order wins)
+# and both scale economy.income_scale with a merge rule (both apply).
+id = "pricier_greens"
+name = "Pricier greens"
+version = "1.0.0"
+authors = ["SimGolf mod team"]
+description = "Green fees half again as high; a little more income."
+platform = "^1.0"
+
+[settings]
+"economy.green_fee_scale" = 1.5
+
+[patch]
+"economy.income_scale" = { op = "mul", value = 1.2 }
+
+[touches.assets]
+"Interface/TitleBASE.pcx" = "replace"

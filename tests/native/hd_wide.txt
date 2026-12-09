@@ -1,0 +1,34 @@
+# task-3 step B: a wide canvas through the title (800x600, pillarboxed), a
+# new Sandbox course view (full width) and the in-game wrench menu. Clicks are
+# frame pixels: menus keep the original 800x600 layout at the top left, the
+# course view's bottom-left wheel stays where it was.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+hdshot title.bmp
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 6000
+move 400 300
+wait 1000
+hdshot course.bmp
+# the money meter, moved to the right edge (canvas 1068 wide: 268 px right of its old spot)
+move 986 31
+wait 1500
+hdshot meter_hover.bmp
+click 986 31
+wait 2000
+hdshot meter_click.bmp
+key Escape
+wait 1500
+click 131 580
+wait 2000
+hdshot wrench.bmp
+key Escape
+wait 1500
+hdshot after.bmp
+quit 0

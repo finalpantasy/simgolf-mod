@@ -1,0 +1,10 @@
+# Smoke run (tools/check.sh native stage): the game starts and reaches the
+# title menu. holemark.pcx is among the last files the startup loads; the
+# pixels are the menu's background and the yellow "Start New Game" button.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+shot title.bmp
+pixel 20 20 9494e7
+pixel 560 110 ffde08
+quit 0

@@ -1,0 +1,12 @@
+{
+  "set": {
+    "alpha.cost": 70000,
+    "alpha.size": 9,
+    "delta.cost": 5,
+    "alpha.colour": 1,
+    "beta.name": "Far too long"
+  },
+  "mul": {"alpha.name": 2},
+  "remove": ["beta"],
+  "frobnicate": {}
+}

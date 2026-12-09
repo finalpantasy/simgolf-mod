@@ -1,0 +1,26 @@
+# New game (Sandbox, San Diego site) to the course view, then save it as
+# "Native Roundtrip" through the in-game menu. tools/native_evidence.sh.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 5000
+shot course.bmp
+# wrench menu, "Save the Current Game", replace the suggested name
+click 131 580
+wait 2000
+click 220 367
+wait 2000
+key Backspace 40
+text Native Roundtrip
+wait 300
+shot save.bmp
+key Return
+waitfile Roundtrip.sve 20000
+wait 2000
+quit 0

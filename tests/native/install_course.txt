@@ -1,0 +1,18 @@
+# Installed-game course (task-76): a new Sandbox game from a player install with the HD art pack, one HD screenshot.
+# Run with SIMGOLF_DISPLAY="display=windowed;window=1920x1080" (clicks as in hd_course.txt and clean_course.txt).
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 3000
+wclick 510 801
+wait 6000
+wmove 834 153
+wait 500
+wclick 834 153
+waitfile strata.bmp 30000
+wait 6000
+key Return
+wait 2000
+wmove 1300 300
+wait 1500
+hdshot install-course.bmp
+quit 0
