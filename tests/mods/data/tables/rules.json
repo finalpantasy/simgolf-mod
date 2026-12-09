@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rules (one row, code constants)",
+  "type": "object",
+  "properties": {
+    "upkeep": {"type": "integer", "minimum": 0, "maximum": 100, "x-code": true},
+    "divisor": {"type": "integer", "minimum": 1, "maximum": 1000, "x-code": true}
+  },
+  "additionalProperties": false,
+  "x-table": {"single": true, "rows": [{"id": "game", "upkeep": 1, "divisor": 50}]}
+}

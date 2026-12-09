@@ -1,0 +1,25 @@
+# Mod platform save test (task-11, tests/mods/game_tests.sh): a new Sandbox
+# game to the course view, saved under the name the game suggests (no typing,
+# so no dropped keystrokes), then quit. The run's mods are recorded next to
+# the save.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 5000
+shot course.bmp
+# wrench menu, "Save the Current Game", keep the suggested name
+click 131 580
+wait 2000
+click 220 367
+wait 2000
+shot save.bmp
+key Return
+waitfile .sve 20000
+wait 2000
+quit 0

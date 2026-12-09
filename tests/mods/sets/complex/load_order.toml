@@ -1,0 +1,8 @@
+# Fixture: everything at once (task-11 tests).
+active = "all"
+
+[profiles.all]
+mods = ["booster", "art_pack", "rival", "ring_a", "ring_b", "orphan", "too_new", "old_ui_user", "broken", "ui_pack", "not_installed"]
+
+[profiles.small]
+mods = ["ui_pack", "booster"]

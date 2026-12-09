@@ -1,0 +1,86 @@
+# task-62: the jwe HUD's message card (three lines, click for the whole text), the camera jump
+# button and the bell's message history, in a new Sandbox game. Window pixels at 1920x1080 (also
+# run with render=3840x2160: same window pixels). Needs the original start menu
+# (tests/native/hud_messages.sh passes ui.frontend=original). "log step X" comes BEFORE the action.
+# Card: right edge 1906, 400 wide, top 66 (centre 1700,100); open it is 440 wide with the close X at
+# (1881,87); bell at (1330,34); history panel 430 wide from x 1476, close X at (1879,93), rows from y 110.
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 3000
+wclick 510 801
+wait 6000
+wmove 834 153
+wait 500
+wclick 834 153
+waitfile strata.bmp 30000
+wait 6000
+key Return
+wait 1500
+wmove 1300 300
+wait 800
+log step quiet
+msg -1 Carmen has been rated as one of the Top 18 holes in the country by Great Golf Holes Magazine. Increase greens fees by $100 to cash in on the new popularity, and watch the tee sheet fill up all summer.
+wait 1500
+hdshot m_card.bmp
+log step open
+wclick 1700 100
+wait 1200
+hdshot m_open.bmp
+log step closed
+wclick 700 420
+wait 1200
+log step short
+msg -1 Your club has 3 new members.
+wait 1500
+hdshot m_short.bmp
+log step wait
+wait 14000
+log step manymsgs
+msg -1 Hole 3 has been rated as one of the Top 18 holes in the country. Increase greens fees by $100.
+wait 400
+key Return
+msg -1 Pro shop sales are up. Consider hiring a second club pro so the queue at the counter stays short during the busy summer weekends.
+wait 400
+msg -1 Your members are asking for a driving range. They say practice is the quickest way to cut strokes.
+wait 400
+msg -1 The groundskeeper reports that the rough on hole 2 is growing faster than he can cut it back.
+wait 400
+msg -1 Hole 5 has been closed for repair. Fix it soon, golfers are starting to complain.
+wait 400
+msg -1 A heavy rain is forecast for the weekend. Expect fewer golfers and soggy fairways.
+wait 400
+msg -1 Your club has 12 members on the waiting list. Build more home sites to welcome them.
+wait 400
+msg -1 The bar at the clubhouse has run out of ice. Members are not happy about it.
+wait 400
+msg -1 Congratulations. Your course made the local newspaper as a pleasant place to play a round of golf.
+wait 400
+msg -1 Someone left the gate open at the maintenance shed.
+wait 400
+msg -1 A famous touring pro has asked to play a round at your course next month.
+wait 1500
+log step bell
+wclick 1330 34
+wait 1500
+hdshot m_history.bmp
+log step scroll
+wmove 1700 300
+windowmouse on
+wheel 1133 200 -4
+wait 1200
+hdshot m_history_scrolled.bmp
+windowmouse off
+log step hist_esc
+key Escape
+wait 1200
+log step hole_msg
+msg -1 Hole 3 needs a green. Golfers cannot finish the hole.
+wait 1500
+wclick 1700 100
+wait 1200
+hdshot m_show.bmp
+log step show_hole
+wclick 1593 143
+wait 1500
+log step done
+quit 0

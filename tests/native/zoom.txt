@@ -1,0 +1,65 @@
+# Smooth zoom (task-56), run by tests/native/zoom.sh and read by tests/native/zoom_check.py.
+# New game (Sandbox, San Diego) to the course view at zoom 4, pointer P = 250,200
+# (left of the canvas centre, so zooming toward the pointer and toward the centre differ).
+#   out/in steps: one wheel notch at P, then the tile under P is picked again: the
+#   same tile when the zoom goes toward the pointer ([camera] zoom_anchor=pointer)
+#   spin: three notches out and four in, no waits: ends at zoom 1 and at zoom 4
+#   glide: with a long glide (zoom_ms=1500 in that run) the pointer is mapped from the
+#   picture on screen into golf's view: "pick-map" lines, and the anchor still picks its tile
+# Points are canvas pixels (the canvas is 1066x600 at 1920x1080 with ui_scale=fit).
+windowmouse on
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 5000
+log step start
+move 250 200
+wait 800
+pick 250 200
+pick 533 300
+pick 600 200
+log step out1
+wheel 250 200 -1
+wait 1500
+pick 250 200
+pick 533 300
+pick 600 200
+log step out2
+wheel 250 200 -1
+wait 1500
+pick 250 200
+pick 533 300
+pick 600 200
+log step in1
+wheel 250 200 1
+wait 1500
+pick 250 200
+pick 533 300
+pick 600 200
+log step in2
+wheel 250 200 1
+wait 1500
+pick 250 200
+pick 533 300
+pick 600 200
+log step spin_out
+wheel 250 200 -1
+wheel 250 200 -1
+wheel 250 200 -1
+wait 2000
+pick 250 200
+log step spin_in
+wheel 250 200 1
+wheel 250 200 1
+wheel 250 200 1
+wheel 250 200 1
+wait 2000
+pick 250 200
+log step hold
+quit 0

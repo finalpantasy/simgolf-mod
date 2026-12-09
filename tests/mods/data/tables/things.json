@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Things (test table on a fake image)",
+  "type": "object",
+  "properties": {
+    "name": {"type": "string", "minLength": 1, "maxLength": 7, "x-image": {"offset": 0, "type": "str", "len": 8}},
+    "size": {"type": "integer", "readOnly": true, "x-image": {"offset": 8, "type": "u8"}},
+    "cost": {"type": "integer", "minimum": 0, "maximum": 30000, "x-image": {"offset": 10, "type": "i16"}},
+    "label": {"type": "string", "maxLength": 20, "x-image": {"offset": 12, "type": "strptr"}},
+    "income": {"type": "integer", "minimum": 0, "maximum": 100, "x-code": true}
+  },
+  "additionalProperties": false,
+  "x-table": {
+    "image": {"base": "0x401000", "stride": 16},
+    "rows": [
+      {"id": "alpha", "income": 5},
+      {"id": "beta"},
+      {"id": "gamma", "income": 7}
+    ]
+  }
+}

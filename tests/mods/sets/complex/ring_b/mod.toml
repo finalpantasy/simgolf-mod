@@ -1,0 +1,5 @@
+# Fixture for the resolver/CLI identity tests (task-11).
+id = "ring_b"
+name = "Ring B"
+version = "1.0.0"
+load_after = ["ring_a"]

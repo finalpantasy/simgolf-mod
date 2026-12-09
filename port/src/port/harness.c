@@ -16,7 +16,7 @@
 //   wheel <x> <y> <n>          move, then n wheel notches (negative = towards you)
 //   hold <key> <ms>            key down, held for ms, key up
 //   type <string>              key down, character, key up per letter (as a keyboard)
-//   shot <file.bmp>            the current frame, 24-bit BMP
+//   shot <file.bmp>            the current frame, 24-bit BMP (a .png name: real PNG)
 //   hdshot <file.bmp>          the picture on screen at its full size (task-3,
 //                              hd_native.c); the 800x600 frame when that's off
 //   hddump <file>|off          from here on the course part of each presented
@@ -47,6 +47,7 @@
 
 #include "port/host.h"
 #include "port/win32.h"
+#include "port/ui/ui_png.h"
 
 typedef struct { char op[16]; char arg[260]; int x, y, n; unsigned rgb; } Cmd;
 
@@ -309,9 +310,28 @@ static void push_text(const char *s) {
   }
 }
 
+// A path ending in .png gets a real PNG (the file used to be a BMP with a .png name).
+static int path_is_png(const char *p) {
+  size_t n = strlen(p);
+  return n > 4 && (p[n - 4] == '.') && (p[n - 3] | 32) == 'p' && (p[n - 2] | 32) == 'n' && (p[n - 1] | 32) == 'g';
+}
+
 int harness_write_bmp(const char *path) {
   const uint16_t *px = win_screen();
   if (!px) return 0;
+  if (path_is_png(path)) {
+    const int pw = WIN_SCREEN_W, ph = WIN_SCREEN_H;
+    uint32_t *argb = malloc((size_t)pw * ph * 4);
+    if (!argb) return 0;
+    for (int i = 0; i < pw * ph; i++) {
+      uint16_t c = px[i];
+      uint8_t r = (c >> 10) & 31, g = (c >> 5) & 31, b = c & 31;
+      argb[i] = 0xFF000000u | (uint32_t)(r << 3 | r >> 2) << 16 | (uint32_t)(g << 3 | g >> 2) << 8 | (uint32_t)(b << 3 | b >> 2);
+    }
+    int ok = ui_png_write(path, argb, pw, ph, pw);
+    free(argb);
+    return ok;
+  }
   FILE *f = fopen(path, "wb");
   if (!f) return 0;
   const int w = WIN_SCREEN_W, h = WIN_SCREEN_H, row = (w * 3 + 3) & ~3;   // BMP rows are 4-byte aligned

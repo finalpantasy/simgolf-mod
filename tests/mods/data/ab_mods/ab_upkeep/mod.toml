@@ -1,0 +1,3 @@
+id = "ab_upkeep"
+version = "1.0.0"
+description = "Test mod: hole upkeep 50 instead of 1, so money must differ in the A/B protocol."

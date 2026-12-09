@@ -1,0 +1,81 @@
+# tests/native/reach_audit.txt (card task-93): tries the vanilla features the static audit marked MISSING,
+# BROKEN or UNSURE through the default Frosted Mint HUD (jwe), as a player would (window pixels, wclick),
+# at 1920x1080 windowed. Sandbox, Dolphin Coast (the path of hud_click_jwe.txt). Shots go to the run's
+# shots dir; "log step X" lines come BEFORE the action; golf.log "hud: state" lines show the game state.
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 3000
+wclick 510 801
+wait 6000
+wmove 834 153
+wait 500
+wclick 834 153
+waitfile strata.bmp 30000
+wait 6000
+log step clubhouse
+hdshot reach_clubhouse_start.bmp
+key Return
+wait 1500
+wmove 1300 300
+wait 1000
+hdshot reach_course.bmp
+log step baropen
+wclick 36 1044
+wait 1200
+log step extras
+wclick 76 1044
+wait 1500
+wclick 416 939
+wait 2000
+hdshot reach_extras_tray.bmp
+log step landmarks_tile
+wclick 269 980
+wait 1500
+hdshot reach_landmarks_armed.bmp
+log step landmarks_place
+wclick 700 420
+wait 2500
+log step landmarks_after
+hdshot reach_landmarks_after.bmp
+log step bench_tile
+wclick 104 980
+wait 1500
+hdshot reach_bench_armed.bmp
+key Escape
+wait 1000
+log step people
+wclick 36 1044
+wait 1200
+wclick 196 1044
+wait 2000
+log step golfers_tab
+wclick 145 939
+wait 1500
+hdshot reach_people_golfers.bmp
+log step staff_tab
+wclick 305 939
+wait 1500
+hdshot reach_people_staff.bmp
+log step player_tab
+wclick 225 939
+wait 1500
+hdshot reach_people_player.bmp
+log step closepeople
+wclick 196 1044
+wait 1500
+log step worldmap
+key F6
+wait 3000
+hdshot reach_worldmap_ingame.bmp
+key Escape
+wait 1500
+hdshot reach_worldmap_esc.bmp
+log step shortcuts
+key F8
+wait 2500
+hdshot reach_shortcuts_f8.bmp
+key Escape
+wait 1500
+log step done
+hdshot reach_end.bmp
+quit 0

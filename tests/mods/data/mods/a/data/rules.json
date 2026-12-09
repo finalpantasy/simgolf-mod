@@ -1,0 +1,4 @@
+{
+  "set": {"upkeep": 3},
+  "max": {"game.divisor": 80}
+}

@@ -1,0 +1,178 @@
+# Camera controls (task-15), run by tests/native/camera_controls.sh.
+# New game (Sandbox, San Diego) to the course view, then:
+#  1. still right clicks keep the original undo: paint a sand trap, right click
+#     on it twice (preview, then remove)
+#  2. middle-drag, W/A/S/D and the wheel move or zoom the view; a right drag
+#     does not (drag_button=middle, the owner 2026-10-09)
+#  3. typing names with W/A/S/D in them (save file, course name) leaves the
+#     camera alone
+#  states (task-15c): the controls work with trays and tools open, after a
+#     report, paused and rotated; camera_busy.txt adds a busy 18-hole course
+# "log step <name>" lines split golf.log for the checks.
+# Points are frame pixels (800x600); "windowmouse on" sends them as real
+# window events, so under the 4K presenter (hd=1) they take the same window
+# -> frame mapping as the owner's mouse.
+windowmouse on
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 5000
+log step start
+shot cam0_start.bmp
+# 1. Build Course, sand trap brush, paint, then the original right click undo
+click 45 470
+wait 1500
+click 430 530
+wait 800
+click 380 230
+wait 1500
+move 600 150
+wait 800
+shot undo1_sand.bmp
+log step right-click
+click 380 230 right
+wait 1200
+move 600 150
+wait 800
+shot undo2_preview.bmp
+click 380 230 right
+wait 1500
+move 600 150
+wait 800
+shot undo3_removed.bmp
+# task-38: quick right clicks (50 ms held) undo too: paint again, two quick clicks
+click 380 230
+wait 1500
+move 600 150
+wait 800
+shot quick1_sand.bmp
+log step quick-right-click
+click 380 230 right 50
+wait 1200
+click 380 230 right 50
+wait 1500
+move 600 150
+wait 800
+shot quick3_removed.bmp
+# task-15c: W/A/S/D and a middle drag in states the owner plays in ("state-*"
+# steps must each move the camera): a build tool selected right after an
+# undo, then with the tray open, other trays, after a report, paused, rotated
+log step state-tool
+hold d 300
+wait 200
+hold a 300
+wait 300
+drag 300 250 420 320 middle 6
+wait 600
+# close the build panel
+click 45 470
+wait 1200
+log step state-buildings-tray
+click 118 497
+wait 1500
+hold d 300
+wait 200
+hold a 300
+wait 600
+click 118 497
+wait 1200
+log step state-people-tray
+click 180 535
+wait 1500
+hold d 300
+wait 200
+hold a 300
+wait 600
+click 180 535
+wait 1200
+log step state-after-report
+key F1
+wait 2500
+click 754 146
+wait 300
+hold d 300
+wait 200
+hold a 300
+wait 600
+log step state-paused
+click 105 568
+wait 1200
+hold d 300
+wait 200
+hold a 300
+wait 300
+drag 420 320 300 250 middle 6
+wait 600
+click 105 568
+wait 1000
+log step state-rotated
+key PageUp
+wait 1500
+hold d 300
+wait 200
+hold a 300
+wait 600
+key Home
+wait 1500
+# 2. camera
+log step middle-drag
+shot cam1_before.bmp
+drag 300 250 520 380 middle 12
+wait 800
+shot cam1_middle.bmp
+log step right-drag
+drag 520 380 260 220 right 12
+wait 800
+shot cam2_right.bmp
+log step keys
+hold d 600
+wait 200
+hold s 400
+wait 800
+shot cam3_keys.bmp
+log step wheel-out
+wheel 400 300 -1
+wait 1200
+shot cam4_wheel_out.bmp
+log step wheel-in
+wheel 400 300 1
+wait 1200
+shot cam5_wheel_in.bmp
+# edge_scroll=0 (default): the pointer on the left edge does not scroll
+log step edge
+move 0 300
+wait 1500
+move 400 300
+wait 300
+# 3. save dialog: a name full of W, A, S and D
+log step typing
+click 131 580
+wait 2000
+click 220 367
+wait 2000
+key Backspace 40
+type Wasd Dash Swords
+wait 500
+shot type1_name.bmp
+key Escape
+wait 1500
+# and the course's own name (wrench menu, "Rename Your Course")
+click 131 580
+wait 2000
+click 220 463
+wait 2000
+key Backspace 40
+type Sand Wedge Dash
+wait 500
+shot type2_course.bmp
+key Escape
+wait 1500
+shot type3_closed.bmp
+log step end
+quit 0

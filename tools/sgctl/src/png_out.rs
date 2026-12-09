@@ -66,6 +66,32 @@ pub fn bmp_to_png(bmp: &Path, png: &Path) -> Result<(u32, u32), String> {
     Ok((w, h))
 }
 
+/// `sgctl fixpng <file-or-dir>...`: rewrite every file named *.png that is really a BMP
+/// as a real PNG, in place (older bridge builds wrote BMP bytes under a .png name).
+/// Returns (converted, already real, failed).
+pub fn fix_dir(root: &Path, converted: &mut Vec<String>, ok: &mut usize, bad: &mut Vec<String>) {
+    let Ok(md) = fs::metadata(root) else { return };
+    if md.is_dir() {
+        if let Ok(rd) = fs::read_dir(root) {
+            for e in rd.flatten() {
+                let p = e.path();
+                if p.file_name().map_or(false, |n| n == ".git" || n == "target" || n == "node_modules") { continue; }
+                fix_dir(&p, converted, ok, bad);
+            }
+        }
+        return;
+    }
+    if !root.extension().map_or(false, |x| x.eq_ignore_ascii_case("png")) { return; }
+    let mut head = [0u8; 2];
+    let is_bmp = fs::File::open(root).and_then(|mut f| std::io::Read::read_exact(&mut f, &mut head)).is_ok() && &head == b"BM";
+    if !is_bmp { *ok += 1; return; }
+    let tmp = root.with_extension("png.tmp");
+    match bmp_to_png(root, &tmp).and_then(|_| fs::rename(&tmp, root).map_err(|e| e.to_string())) {
+        Ok(()) => converted.push(root.display().to_string()),
+        Err(e) => { let _ = fs::remove_file(&tmp); bad.push(format!("{}: {e}", root.display())); }
+    }
+}
+
 pub fn base64(data: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut s = String::with_capacity((data.len() + 2) / 3 * 4);

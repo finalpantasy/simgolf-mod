@@ -1,0 +1,19 @@
+# task-3: a new Sandbox game to the course view, clicking in WINDOW pixels
+# (wclick) as a real mouse does, so the window -> frame mapping is what makes
+# the clicks land. Run with SIMGOLF_DISPLAY="display=windowed;window=1920x1080":
+# the 800x600 frame shows at 1440x1080 from x=240, so frame (x, y) is window
+# (240 + 1.8x, 1.8y). Same path as new_game_save.txt (click 150 445, 330 85).
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 3000
+hdshot title_hd.bmp
+wclick 510 801
+wait 6000
+wmove 834 153
+wait 500
+wclick 834 153
+waitfile strata.bmp 30000
+wait 5000
+shot course.bmp
+hdshot course_hd.bmp
+quit 0

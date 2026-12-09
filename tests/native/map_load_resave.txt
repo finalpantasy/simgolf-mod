@@ -1,0 +1,27 @@
+# Map size (task-8): load the only save in the folder (any map size), then
+# save it again as "Native Reload". A save opens at the size it was made.
+# Escape closes a build panel the load may leave open.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 180 80
+wait 3000
+click 380 122
+wait 1000
+shot loadlist.bmp
+click 632 553
+waitfile strata.bmp 30000
+wait 4000
+shot loaded.bmp
+key Escape
+wait 1000
+click 131 580
+wait 2000
+click 220 367
+wait 2000
+key Backspace 40
+text Native Reload
+key Return
+waitfile Reload.sve 20000
+wait 2000
+quit 0

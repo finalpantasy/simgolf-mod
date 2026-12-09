@@ -1,0 +1,16 @@
+# Sample mod for the conflict tests (task-11), see pricier_greens.
+id = "members_discount"
+name = "Members' discount"
+version = "1.0.0"
+authors = ["SimGolf mod team"]
+description = "Members pay less for a round; slightly more income from the busier course."
+platform = "^1.0"
+
+[settings.economy]
+green_fee_scale = 0.8
+
+[patch.economy]
+income_scale = { op = "mul", value = 1.1 }
+
+[touches.assets]
+"Interface/TitleBASE.pcx" = "replace"

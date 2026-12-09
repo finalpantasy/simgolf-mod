@@ -1,0 +1,11 @@
+# task-3: the title menu through the native presentation (hd_native.c).
+# Run with SIMGOLF_DISPLAY="render=WxH;..." to capture at that size; the
+# frame-level pixel checks still prove the menu is up and clicks line up.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+pixel 20 20 9494e7
+pixel 560 110 ffde08
+shot title.bmp
+hdshot title_hd.bmp
+quit 0

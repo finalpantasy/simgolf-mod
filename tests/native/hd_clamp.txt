@@ -1,0 +1,23 @@
+# task-3 B4: the camera stops at the map edge on a wide view (run with a
+# canvas wider than 800). W/A/S/D to each side; shots at the corners.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 6000
+move 640 300
+wait 500
+hold w 9000
+hdshot k0_up.bmp
+hold a 9000
+hdshot k1_up_left.bmp
+hold s 12000
+hdshot k2_down_left.bmp
+hold d 12000
+hdshot k3_down_right.bmp
+quit 0

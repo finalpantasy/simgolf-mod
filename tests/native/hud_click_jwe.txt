@@ -1,0 +1,175 @@
+# task-26c / task-57: the default HUD layout (ui.hud_density = jwe, the owner's pick R5) in
+# game, clicked as a player would (window pixels, wclick, through the real
+# window -> canvas mapping) at 1920x1080 windowed, UI scale 1 (also run with
+# render=3840x2160: same window pixels, UI scale 2). Run by tests/native/hud.sh,
+# which checks golf.log's "hud: state", "hud: tray", "hud: bar" and "hud: ui" lines: each
+# "log step X" line comes BEFORE the action it names; the state is read at the next step line.
+# Positions at 1920x1080 (task-57 slim layout): the build bar starts collapsed to one button at
+# (36,1044); open, it is X 36, then Course 76, Buildings 116, Landscape 156, People 196, Reports 236,
+# Menu 276 (y 1044); Esc folds it away again (a click on the course while a tool places keeps bar and tray, task-112). The Rotate (Tab) button in the
+# tray header while a lot (411) or a tree (528) is armed; Terrain tray tabs at y 890 (Terrain 145, Trees 208,
+# Extras 270); 13 terrain tiles at y 931/980 from x 49 (55 apart). Other trays use y 939/980; camera pill bottom
+# right y 1047 (zoom in 1791, zoom out 1823, rotate left 1855, rotate right 1887); stats cluster top
+# right, play 1764, pause 1808 and speed 1868 at y 34. The hide key is U (H is the game's own key).
+# Sandbox, Dolphin Coast (the same path as hd_course.txt).
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 3000
+wclick 510 801
+wait 6000
+wmove 834 153
+wait 500
+wclick 834 153
+waitfile strata.bmp 30000
+wait 6000
+key Return
+wait 1500
+wmove 1300 300
+wait 1000
+hdshot hud_closed.bmp
+log step collapsed
+wait 300
+log step baropen
+wclick 36 1044
+wait 1200
+hdshot hud_bar.bmp
+log step course
+wclick 76 1044
+wait 1500
+log step terrain
+wclick 145 890
+wait 1200
+hdshot hud_course_hazards.bmp
+log step sand
+wclick 379 931
+wait 1500
+log step paint
+wclick 700 420
+wait 2500
+hdshot hud_painted.bmp
+log step untuck
+wait 1500
+hdshot hud_untucked.bmp
+log step esc
+key Escape
+wait 1500
+log step back
+wclick 36 1044
+wait 1200
+wclick 76 1044
+wait 1500
+log step extras
+wclick 282 890
+wait 2000
+hdshot hud_course_extras.bmp
+log step path
+wclick 49 980
+wait 1500
+log step buildings
+wclick 116 1044
+wait 2000
+hdshot hud_buildings.bmp
+# The first lot is a Putting Green, intentionally one view. Use the rotating Snack Bar.
+log step lot
+wclick 104 980
+wait 1500
+log step tabkey
+key Tab
+wait 1000
+hdshot hud_rotate_buildings.bmp
+log step rotate
+wclick 411 939
+wait 1000
+log step trees
+wclick 76 1044
+wait 1500
+wclick 208 939
+wait 1200
+wclick 49 980
+wait 1500
+hdshot hud_rotate_trees.bmp
+log step treerot
+wclick 380 939
+wait 1000
+log step landscape
+wclick 156 1044
+wait 2000
+log step square
+wclick 104 980
+wait 1500
+hdshot hud_landscape.bmp
+log step people
+wclick 196 1044
+wait 2000
+hdshot hud_people.bmp
+log step staff
+wclick 305 939
+wait 1500
+hdshot hud_people_staff.bmp
+log step golfers
+wclick 145 939
+wait 1500
+log step close
+wclick 196 1044
+wait 1500
+log step zoomout
+wclick 1823 1047
+wait 1500
+log step zoomin
+wclick 1791 1047
+wait 1500
+log step rotl
+wclick 1855 1047
+wait 1500
+log step rotr
+wclick 1887 1047
+wait 1500
+log step pause
+wclick 1808 34
+wait 1500
+hdshot hud_paused.bmp
+log step play
+wclick 1764 34
+wait 1500
+log step hide
+key u
+wait 1500
+hdshot hud_hidden.bmp
+log step hidekey
+type p
+wait 1500
+log step hidekeyback
+key Return
+wait 1500
+log step show
+key u
+wait 1500
+hdshot hud_shown.bmp
+log step reports
+wclick 236 1044
+wait 2500
+hdshot hud_reports_menu.bmp
+key Escape
+wait 1500
+# Reports consumes Esc while modal; the bar remains open for Menu.
+log step menu
+wclick 276 1044
+wait 2500
+hdshot hud_options_menu.bmp
+key Escape
+wait 1500
+log step pan
+hdshot hud_cam_a.bmp
+hold d 500
+wait 800
+hdshot hud_cam_b.bmp
+hold s 500
+wait 800
+hdshot hud_cam_c.bmp
+# Menu also consumes Esc; keep the open bar when checking it after panning.
+log step panland
+wclick 156 1044
+wait 2000
+log step done
+hdshot hud_end.bmp
+quit 0

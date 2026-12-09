@@ -1,0 +1,27 @@
+# task-3 B5: smooth scrolling. W/A/S/D pans the course view while the
+# presenter logs every frame (SIMGOLF_DISPLAY="...;fpslog=<csv>": course_dx,
+# course_dy = where the course layer is drawn relative to its place, cam_x,
+# cam_y = the camera of the frame shown). Shots mid-slide.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 6000
+move 640 300
+wait 1000
+log smooth: pan start
+hold d 2500
+log smooth: pan right done
+wait 1000
+hold s 1500
+log smooth: pan down done
+wait 500
+hold a 300
+hdshot s0_mid_slide.bmp
+wait 1000
+quit 0

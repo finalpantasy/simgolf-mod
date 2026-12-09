@@ -6,6 +6,9 @@
 SIMGOLF_ROOT=${SIMGOLF_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd -W)}
 TOOLS_EXT=${TOOLS_EXT:-C:/simgolf-tools}
 export SIMGOLF_ROOT TOOLS_EXT
+# Native build toolchain (tools/install_native_tools.sh puts both under $TOOLS_EXT).
+export SIMGOLF_LLVM=${SIMGOLF_LLVM:-$TOOLS_EXT/llvm}
+export SIMGOLF_SDL2=${SIMGOLF_SDL2:-$TOOLS_EXT/SDL2-2.32.10}
 
 # Ghidra 12.1 + JDK 21. GHIDRA_HEADLESS is our wrapper (tools/ghidra_headless.sh):
 # analyzeHeadless.bat re-splits arguments on ',' and '=', which breaks the

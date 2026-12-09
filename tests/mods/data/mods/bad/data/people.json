@@ -1,0 +1,6 @@
+{
+  "merge": {
+    "nameless": {"share": 5},
+    "loud": {"name": "Loud", "lines": {"shouting": ["HEY"]}}
+  }
+}

@@ -1,0 +1,41 @@
+# task-62: the camera jump of a message, in a loaded course with golfers ("Ocean's Edge 12 June 2001",
+# the original start menu: tests/native/hud_messages.sh passes ui.frontend=original). Window pixels
+# at 1920x1080 (also run with render=3840x2160). "log step X" comes BEFORE the action it names.
+# Message card centre (1700,100); read in full the "Show" button is at (1593,175) for a three line message.
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 3000
+wclick 564 144
+wait 3000
+wclick 1000 304
+wait 1500
+wclick 1378 995
+waitfile strata.bmp 40000
+wait 8000
+log step loaded
+msg g Tony Birdie is having a great time. He says the greens are the best he has played this year, and wants to come back next week with all of his friends from the club.
+wait 1500
+hdshot l_card.bmp
+log step golfer_open
+wclick 1700 100
+wait 1500
+hdshot l_open.bmp
+log step golfer_show
+wclick 1593 175
+wait 2500
+hdshot l_golfer_shown.bmp
+log step hole_msg
+key Escape
+wait 1200
+msg -1 Hole 1 has been rated as one of the Top 18 holes in the country. Increase greens fees by $100 to cash in on the new popularity of the hole, and watch the tee sheet fill.
+wait 1500
+log step hole_open
+wclick 1700 100
+wait 1500
+hdshot l_hole_open.bmp
+log step hole_show
+wclick 1593 175
+wait 2500
+hdshot l_hole_shown.bmp
+log step done
+quit 0

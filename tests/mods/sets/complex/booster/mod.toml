@@ -1,0 +1,6 @@
+# Fixture for the resolver/CLI identity tests (task-11).
+id = "booster"
+name = "Booster"
+version = "1.0.0"
+[patch]
+"ui.scale" = { op = "mul", value = 1.5 }

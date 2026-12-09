@@ -1,0 +1,98 @@
+# task-30: the Frosted Mint HUD in game, clicked as a player would (window
+# pixels, wclick, through the real window -> canvas mapping) at 1920x1080
+# windowed, UI scale 1. Run by tests/native/hud.sh, which checks golf.log's
+# "hud: state" lines after each step. Positions are the HUD's layout at
+# 1920x1080: dock buttons at y 1003, x 728 + 90 per button (Menu 1191);
+# tray tabs at y 771; tiles at y 860 from the tray's left (first centre 264
+# in the Course tray, 496 in Buildings, 786 in Landscape, 116 apart);
+# camera buttons x 1865, y 467 / 515 / 563 / 611; play / pause at y 52.
+# Sandbox, Dolphin Coast (the same path as hd_course.txt).
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 3000
+wclick 510 801
+wait 6000
+wmove 834 153
+wait 500
+wclick 834 153
+waitfile strata.bmp 30000
+wait 6000
+key Return
+wait 1500
+hdshot hud_closed.bmp
+log step course
+wclick 728 1003
+wait 1500
+log step terrain
+wclick 330 771
+wait 1200
+hdshot hud_course_hazards.bmp
+log step sand
+wclick 960 860
+wait 1500
+log step paint
+wclick 700 420
+wait 2500
+hdshot hud_painted.bmp
+log step extras
+wclick 460 771
+wait 2000
+hdshot hud_course_extras.bmp
+log step path
+wclick 264 860
+wait 1500
+log step buildings
+wclick 818 1003
+wait 2000
+hdshot hud_buildings.bmp
+log step lot
+wclick 496 860
+wait 1500
+log step landscape
+wclick 908 1003
+wait 2000
+log step square
+wclick 901 860
+wait 1500
+hdshot hud_landscape.bmp
+log step people
+wclick 998 1003
+wait 2000
+hdshot hud_people.bmp
+log step close
+wclick 998 1003
+wait 1500
+log step zoomout
+wclick 1865 515
+wait 1500
+log step zoomin
+wclick 1865 467
+wait 1500
+log step rotl
+wclick 1865 563
+wait 1500
+log step rotr
+wclick 1865 611
+wait 1500
+log step pause
+wclick 1335 52
+wait 1500
+hdshot hud_paused.bmp
+log step play
+wclick 1291 52
+wait 1500
+log step reports
+wclick 1088 1003
+wait 2500
+hdshot hud_reports_menu.bmp
+key Escape
+wait 1500
+log step menu
+wclick 1191 1003
+wait 2500
+hdshot hud_options_menu.bmp
+key Escape
+wait 1500
+log step done
+hdshot hud_end.bmp
+quit 0

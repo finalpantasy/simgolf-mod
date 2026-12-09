@@ -1,0 +1,19 @@
+# task-3 frame-rate run: a new Sandbox game to the course view, then 40 s in
+# the course view while hd_native.c logs presented frames (fpslog=) and
+# win32.c logs game frames per second ("perf:" lines). tools/hd_fps.sh.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 3000
+log course view: measuring
+move 400 300
+wait 40000
+log course view: done
+hdshot course_hd.bmp
+quit 0

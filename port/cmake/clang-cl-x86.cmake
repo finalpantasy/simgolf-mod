@@ -5,8 +5,15 @@
 # themselves). LLVM location: SIMGOLF_LLVM, default C:/simgolf-tools/llvm.
 if(DEFINED ENV{SIMGOLF_LLVM})
   set(SIMGOLF_LLVM "$ENV{SIMGOLF_LLVM}")
+elseif(DEFINED ENV{TOOLS_EXT})
+  set(SIMGOLF_LLVM "$ENV{TOOLS_EXT}/llvm")
 else()
   set(SIMGOLF_LLVM "C:/simgolf-tools/llvm")
+endif()
+if(NOT EXISTS "${SIMGOLF_LLVM}/bin/clang-cl.exe")
+  message(FATAL_ERROR "clang-cl not found at ${SIMGOLF_LLVM}/bin/clang-cl.exe.\n"
+    "Set SIMGOLF_LLVM (the LLVM folder) or TOOLS_EXT (the folder holding llvm/ and SDL2-2.32.10/), "
+    "or run tools/install_native_tools.sh. See docs/BUILDING.md.")
 endif()
 set(CMAKE_C_COMPILER "${SIMGOLF_LLVM}/bin/clang-cl.exe")
 set(CMAKE_CXX_COMPILER "${SIMGOLF_LLVM}/bin/clang-cl.exe")

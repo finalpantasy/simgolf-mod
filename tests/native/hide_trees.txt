@@ -1,0 +1,26 @@
+# Shift+T hides decoration trees too (task-44), the sharp presenter (hd=1) as
+# the owner plays it: the showcase resort (copied in as "!Camera Busy", the first
+# row of the load list), Shift+T off and on again. Used by hide_trees.mjs's
+# companion run in the evidence step; hdshot saves the picture on screen.
+windowmouse on
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 180 80
+wait 3000
+click 380 122
+wait 1000
+click 632 553
+waitfile strata.bmp 60000
+wait 6000
+log step trees-shown
+hdshot hd_trees0_shown.bmp
+text T
+wait 1500
+log step trees-hidden
+hdshot hd_trees1_hidden.bmp
+text T
+wait 1500
+log step trees-shown-again
+hdshot hd_trees2_shown_again.bmp
+quit 0

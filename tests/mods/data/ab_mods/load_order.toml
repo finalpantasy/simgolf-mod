@@ -1,0 +1,5 @@
+# tests/mods/data_ab.mjs: a mod the A/B protocol must see (sensitivity check).
+active = "sensitive"
+
+[profiles.sensitive]
+mods = ["ab_upkeep"]

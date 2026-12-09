@@ -1,0 +1,6 @@
+# Fixture for the resolver/CLI identity tests (task-11).
+id = "orphan"
+name = "Orphan"
+version = "1.0.0"
+[dependencies]
+ghost = ">=1"

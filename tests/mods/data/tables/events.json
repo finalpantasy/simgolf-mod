@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Events (read-only data rows)",
+  "type": "object",
+  "properties": {"event": {"type": "integer", "readOnly": true}},
+  "additionalProperties": false,
+  "x-table": {"rows": [{"id": "good", "event": 1}, {"id": "bad", "event": 2}]}
+}

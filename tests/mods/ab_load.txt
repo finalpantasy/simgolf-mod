@@ -1,0 +1,16 @@
+# A/B scenario (tests/mods/ab_original.sh): the title menu, the load list and
+# the course right after loading the only save, each as a screenshot.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+shot title.bmp
+click 180 80
+wait 3000
+click 380 122
+wait 1000
+shot loadlist.bmp
+click 632 553
+waitfile strata.bmp 30000
+wait 4000
+shot loaded.bmp
+quit 0

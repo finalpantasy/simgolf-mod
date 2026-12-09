@@ -1,0 +1,18 @@
+# task-3 evidence: the title and a new Sandbox course view as shown on
+# screen (hdshot, the canvas size set by SIMGOLF_DISPLAY render=WxH).
+# tools/hd_evidence.sh runs it once per resolution.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+hdshot title.bmp
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 6000
+move 400 300
+wait 1000
+hdshot course.bmp
+quit 0

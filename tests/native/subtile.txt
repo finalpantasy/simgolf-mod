@@ -1,0 +1,212 @@
+# Sub-tile camera (task-37), run by tests/native/subtile.sh.
+# New game (Sandbox, San Diego) to the course view, the sand trap tool, then
+# for five pixel offsets (13,7), (-21,9), (27,-15), (-6,-17), (70,33):
+#   pick P        golf's own pick at its whole-tile camera: the tile under P
+#   middle drag   the course moves by the offset (the ground follows the pointer)
+#   pick P+D      the same ground is now under P+D: the same tile expected
+#                 (also for a grid of nine points around the view)
+#   click P+D     the sand trap tool paints there
+#   drag back     offset 0 again
+#   pick P        the tile under P is sand now, its neighbours as they were
+# (off1 and off5 also take a shot before and after the drag: the whole
+# course, terrain and objects, must have moved by exactly the drag)
+# then rest positions after W/A/S/D and the wheel, and the map corner.
+# "pick" lines (port/src/port/golf/hd_ui.c) and "log step" markers are read
+# by tests/native/subtile_check.py. Points are frame pixels (800x600 layout).
+windowmouse on
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 5000
+log step start
+click 45 470
+wait 1500
+click 430 530
+wait 800
+move 620 140
+wait 600
+log step off1
+pick 380 230
+pick 250 150
+pick 400 150
+pick 550 150
+pick 250 280
+pick 400 280
+pick 550 280
+pick 250 400
+pick 400 400
+pick 550 400
+shot off1_a.bmp
+drag 400 300 413 307 middle 4
+wait 700
+shot off1_b.bmp
+pick 393 237
+pick 263 157
+pick 413 157
+pick 563 157
+pick 263 287
+pick 413 287
+pick 563 287
+pick 263 407
+pick 413 407
+pick 563 407
+click 393 237
+wait 1500
+move 620 140
+wait 600
+drag 413 307 400 300 middle 4
+wait 700
+pick 380 230
+shot off1.bmp
+log step off2
+pick 470 200
+pick 250 150
+pick 400 150
+pick 550 150
+pick 250 280
+pick 400 280
+pick 550 280
+pick 250 400
+pick 400 400
+pick 550 400
+drag 400 300 379 309 middle 4
+wait 700
+pick 449 209
+pick 229 159
+pick 379 159
+pick 529 159
+pick 229 289
+pick 379 289
+pick 529 289
+pick 229 409
+pick 379 409
+pick 529 409
+click 449 209
+wait 1500
+move 620 140
+wait 600
+drag 379 309 400 300 middle 4
+wait 700
+pick 470 200
+log step off3
+pick 300 180
+pick 250 150
+pick 400 150
+pick 550 150
+pick 250 280
+pick 400 280
+pick 550 280
+pick 250 400
+pick 400 400
+pick 550 400
+drag 400 300 427 285 middle 4
+wait 700
+pick 327 165
+pick 277 135
+pick 427 135
+pick 577 135
+pick 277 265
+pick 427 265
+pick 577 265
+pick 277 385
+pick 427 385
+pick 577 385
+hdshot off3_rest.bmp
+click 327 165
+wait 1500
+move 620 140
+wait 600
+drag 427 285 400 300 middle 4
+wait 700
+pick 300 180
+log step off4
+pick 520 300
+pick 250 150
+pick 400 150
+pick 550 150
+pick 250 280
+pick 400 280
+pick 550 280
+pick 250 400
+pick 400 400
+pick 550 400
+drag 400 300 394 283 middle 4
+wait 700
+pick 514 283
+pick 244 133
+pick 394 133
+pick 544 133
+pick 244 263
+pick 394 263
+pick 544 263
+pick 244 383
+pick 394 383
+pick 544 383
+click 514 283
+wait 1500
+move 620 140
+wait 600
+drag 394 283 400 300 middle 4
+wait 700
+pick 520 300
+log step off5
+pick 330 330
+pick 250 150
+pick 400 150
+pick 550 150
+pick 250 280
+pick 400 280
+pick 550 280
+pick 250 400
+pick 400 400
+pick 550 400
+shot off5_a.bmp
+drag 400 300 470 333 middle 6
+wait 700
+shot off5_b.bmp
+pick 400 363
+pick 320 183
+pick 470 183
+pick 620 183
+pick 320 313
+pick 470 313
+pick 620 313
+pick 320 433
+pick 470 433
+pick 620 433
+click 400 363
+wait 1500
+move 620 140
+wait 600
+drag 470 333 400 300 middle 6
+wait 700
+pick 330 330
+shot off5.bmp
+# rest positions: W/A/S/D, then the wheel out and back in
+log step keys
+hold d 1200
+wait 900
+pick 400 250
+hdshot keys_rest.bmp
+log step wheel-out
+wheel 400 300 -1
+wait 1500
+pick 400 250
+log step wheel-in
+wheel 400 300 1
+wait 1500
+pick 400 250
+# the map corner on a wide view: no more black than an 800x600 view could show
+log step corner
+hold w 5000
+hold a 5000
+wait 900
+pick 400 250
+hdshot corner.bmp
+quit 0

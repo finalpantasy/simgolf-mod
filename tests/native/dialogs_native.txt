@@ -1,0 +1,63 @@
+# task-27 group D: the Frosted Mint front end screens reused in a running game, and a dialog over a native
+# front-end screen. Run with SIMGOLF_FRONTEND=frosted_mint (tests/native/dialogs.sh): the native title, Continue
+# list and Load game, then in the running course: Menu > Load a Previous Game (the native list, Esc closes it),
+# F6 (the native world map, Esc closes it), Menu > Load a Previous Game > a save > Load game (loads it).
+# Window pixels at 1920x1080: title Continue (1208,537); isolated 50x50 fixture rows start at (540,234),
+# 52 apart; row 3 is (540,390). Delete (1553,988), Load game (1747,988); dock closed button (36,1044), its Menu
+# button (277,1044); the Load a Previous Game choice (960,390). "log step X" comes BEFORE the action it names.
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 5000
+log step title_delete
+wclick 1208 537
+wait 3500
+wclick 540 390
+wait 1500
+wclick 1553 988
+wait 2500
+hdshot n_delete.bmp
+log step title_delete_esc
+key Escape
+wait 2000
+hdshot n_delete_esc.bmp
+log step title_load
+wclick 1747 988
+waitfile strata.bmp 40000
+wait 8000
+log step game_load
+hdshot n_game.bmp
+wclick 36 1044
+wait 800
+wclick 277 1044
+wait 1500
+wclick 960 390
+wait 3500
+hdshot n_load.bmp
+log step game_load_esc
+key Escape
+wait 2000
+hdshot n_load_closed.bmp
+log step game_map
+key F6
+wait 3500
+hdshot n_map.bmp
+log step game_map_esc
+key Escape
+wait 2500
+hdshot n_map_closed.bmp
+log step game_load_game
+key Escape
+wait 600
+wclick 36 1044
+wait 800
+wclick 277 1044
+wait 1500
+wclick 960 390
+wait 3500
+wclick 540 442
+wait 1500
+wclick 1747 988
+wait 12000
+hdshot n_loaded.bmp
+log step done
+quit 0

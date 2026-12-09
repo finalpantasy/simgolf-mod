@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "People (rows come from mods)",
+  "type": "object",
+  "properties": {
+    "name": {"type": "string", "minLength": 1, "maxLength": 20},
+    "share": {"type": "integer", "minimum": 0, "maximum": 100, "default": 10},
+    "tags": {"type": "array", "items": {"type": "string"}},
+    "lines": {
+      "type": "object", "x-keys-from": "events",
+      "additionalProperties": {"type": "array", "items": {"type": "string", "maxLength": 30}}
+    }
+  },
+  "required": ["name"],
+  "additionalProperties": false,
+  "x-table": {"extensible": true, "rows": []}
+}

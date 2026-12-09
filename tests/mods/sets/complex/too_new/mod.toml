@@ -1,0 +1,5 @@
+# Fixture for the resolver/CLI identity tests (task-11).
+id = "too_new"
+name = "Too new"
+version = "1.0.0"
+platform = "^2.0"

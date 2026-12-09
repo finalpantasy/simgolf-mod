@@ -1,0 +1,26 @@
+# task-26c: the hero shot for sharing. Loads the Showcase Resort save (the only
+# save in the game folder it runs on, see tools/ui_hero.sh), lets the course
+# fill with golfers and takes the full-size picture of the default HUD (jwe)
+# over a busy course. Frame points (800x600 layout) sent as window events.
+windowmouse on
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 180 80
+wait 3000
+click 380 122
+wait 1500
+hdshot hero_loadlist.bmp
+click 632 553
+waitfile strata.bmp 30000
+wait 8000
+move 400 300
+wait 1000
+hdshot hero_start.bmp
+log step loaded
+wclick 44 1036
+wait 2500
+wmove 1300 600
+wait 1500
+hdshot hero.bmp
+quit 0

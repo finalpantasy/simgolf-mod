@@ -1,0 +1,37 @@
+# task-3 step B: the course view's panels on a wide canvas (run with
+# SIMGOLF_DISPLAY="canvas=1066x600;..."): build-course panel, buildings panel,
+# info page, and edge scrolling at the new right edge.
+move 400 300
+waitfile holemark.pcx 60000
+wait 3000
+click 150 445
+wait 6000
+move 330 85
+wait 500
+click 330 85
+waitfile strata.bmp 30000
+wait 6000
+move 400 300
+wait 1000
+hdshot c0_course.bmp
+click 45 475
+wait 2000
+hdshot c1_build.bmp
+key Escape
+wait 1000
+click 117 495
+wait 2000
+hdshot c2_buildings.bmp
+key Escape
+wait 1000
+click 74 552
+wait 2500
+hdshot c3_info.bmp
+key Escape
+wait 1500
+move 1064 300
+wait 2500
+move 600 300
+wait 500
+hdshot c4_scrolled_right.bmp
+quit 0

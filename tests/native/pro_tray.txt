@@ -1,0 +1,35 @@
+# task-92: the People tray's "Your pro" page in a Sandbox game (the pro is not set up there, so "Create your pro"
+# is the first tile). Window pixels at 1920x1080, jwe layout: bar opens at (36,1044), People 196, tray tabs
+# at y 939 (Golfers 145, Your pro 225, Staff 305), tiles at y 980 from x 49 (55 apart).
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 3000
+wclick 510 801
+wait 6000
+wmove 834 153
+wait 500
+wclick 834 153
+waitfile strata.bmp 30000
+wait 6000
+key Return
+wait 1500
+wmove 1300 300
+wait 1000
+log step open
+wclick 36 1044
+wait 1500
+log step people
+wclick 196 1044
+wait 2000
+log step yourpro
+wclick 225 939
+wait 1500
+hdshot pro_tray.bmp
+log step create
+wclick 49 980
+wait 4000
+hdshot pro_create_1.bmp
+key Escape
+wait 2000
+hdshot pro_create_2.bmp
+quit 0

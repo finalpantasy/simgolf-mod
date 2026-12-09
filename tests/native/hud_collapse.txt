@@ -1,0 +1,64 @@
+# task-57: the jwe HUD's build bar collapsed by default, opened by its button, a category opens
+# its tray, Esc and a click on the course fold it away, the hide key hides and shows the whole HUD.
+# Window pixels at 1920x1080 (also run with render=3840x2160, same window pixels): the bar's first
+# button at (36,1044), then Course 76, Buildings 116, Landscape 156, People 196, Reports 236, Menu 276.
+# tests/native/hud_collapse.sh checks golf.log's "hud: bar", "hud: tray" and "hud: ui" lines per step.
+wmove 960 540
+waitfile holemark.pcx 60000
+wait 3000
+wclick 510 801
+wait 6000
+wmove 834 153
+wait 500
+wclick 834 153
+waitfile strata.bmp 30000
+wait 6000
+wmove 1300 300
+wait 1500
+hdshot c_start.bmp
+log step start
+wclick 36 1044
+wait 1500
+hdshot c_bar.bmp
+log step bar
+wclick 76 1044
+wait 1500
+hdshot c_course.bmp
+log step course
+wclick 116 1044
+wait 1500
+hdshot c_buildings.bmp
+log step buildings
+key Escape
+wait 1500
+hdshot c_esc.bmp
+log step esc
+wclick 36 1044
+wait 1000
+wclick 76 1044
+wait 1500
+log step reopen
+wclick 700 420
+wait 1500
+hdshot c_afterclick.bmp
+log step courseclick
+key u
+wait 1500
+hdshot c_hidden.bmp
+log step hidden
+wclick 700 420
+wait 800
+log step hiddenclick
+key u
+wait 1500
+hdshot c_shown.bmp
+log step shown
+wclick 36 1044
+wait 1000
+key u
+wait 1000
+log step hide_with_bar
+key u
+wait 1000
+log step show_with_bar
+quit 0
