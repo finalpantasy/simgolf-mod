@@ -15,6 +15,7 @@
 #include "mods/modmgr.h"
 #include "mods/mods.h"
 #include "port/hd_art.h"
+#include "port/modbrowser.h"
 #include "port/ui/ui_mods.h"
 
 static volatile int g_open, g_close_req, g_open_req;
@@ -153,13 +154,28 @@ static void log_layout(int w, int h, double now) {
   PUT("ren", g_ui.log_ren);
   PUT("del", g_ui.log_del);
   PUT("configure", g_ui.log_configure);
+  PUT("browse", g_ui.log_browse);
+  if (g_ui.browsing) {
+    const ModBrowse *br = &g_ui.br;
+    PUT("mb_back", br->log_back);
+    PUT("mb_refresh", br->log_refresh);
+    PUT("mb_search", br->log_search);
+    PUT("mb_install", br->log_primary);
+    PUT("mb_enable", br->log_enable);
+    PUT("mb_remove", br->log_remove);
+    for (int i = 0; i < br->log_nrows; i++) {
+      char nm[96];
+      snprintf(nm, sizeof nm, "mb_row_%s", br->log_row_id[i]);
+      PUT(nm, br->log_row[i]);
+    }
+  }
   for (int i = 0; i < g_ui.log_nsettings && o < 2100; i++) {
     char name[160];
     snprintf(name, sizeof name, "setting_%s", g_ui.log_setting_key[i]);
     for (char *p = name; *p; p++) if (*p == '.') *p = '_';
     PUT(name, g_ui.log_setting[i]);
   }
-  for (int i = 0; i < g_ui.log_nrows && o < 2200; i++) {
+  for (int i = 0; !g_ui.browsing && i < g_ui.log_nrows && o < 2200; i++) {
     const char *id = modmgr_manifest(g_mgr, g_ui.log_row_mod[i])->id;
     char nm[96];
     snprintf(nm, sizeof nm, "row_%s", id);
@@ -184,6 +200,7 @@ void modsp_draw(UiCtx *c, SDL_Renderer *r, int w, int h, double now, int in_game
     g_close_req = 0;
     g_open = 0;
     g_open_req = 0;
+    mb_shutdown(&g_ui.br);
     if (g_mgr) {
       modmgr_close(g_mgr);
       g_mgr = NULL;
@@ -214,6 +231,7 @@ void modsp_draw(UiCtx *c, SDL_Renderer *r, int w, int h, double now, int in_game
     g_ui.setting_get = setting_value;
     g_ui.setting_save = setting_save;
     g_ui.icon_fn = icon_for;
+    mb_setup(&g_ui.br, mods_root());
     g_ui.in_game = in_game;
     fprintf(stderr, "modsui: opened (%s), %d mods installed, %d loaded, profile %s, folder %s\n", in_game ? "in a game" : "start menu",
             modmgr_count(g_mgr), n, modmgr_profile(g_mgr), mods_root() ? mods_root() : "?");
@@ -226,6 +244,14 @@ void modsp_draw(UiCtx *c, SDL_Renderer *r, int w, int h, double now, int in_game
     ui_mods_key(&g_ui, g_kq[t % KQ].k, g_kq[t % KQ].mods);
     g_kq_tail = t + 1;
   }
+  if (mb_poll(&g_ui.br, r, now)) {   // the mods folder changed: read the model again, keeping the selection
+    char keep[64] = "";
+    if (g_ui.selected >= 0 && g_ui.selected < modmgr_count(g_mgr)) snprintf(keep, sizeof keep, "%s", modmgr_manifest(g_mgr, g_ui.selected)->id);
+    modmgr_reload(g_mgr);
+    free_icons();
+    g_ui.selected = keep[0] ? modmgr_find(g_mgr, keep) : -1;
+    ui_mods_browse_refresh(&g_ui);
+  }
   ui_mods_draw(c, &g_ui, now);
   do_requests();
   log_layout(w, h, now);
@@ -234,6 +260,7 @@ void modsp_draw(UiCtx *c, SDL_Renderer *r, int w, int h, double now, int in_game
     g_open = 0;
     fprintf(stderr, "modsui: closed\n");
     fflush(stderr);
+    mb_shutdown(&g_ui.br);
     modmgr_close(g_mgr);
     g_mgr = NULL;
     free_icons();

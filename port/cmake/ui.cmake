@@ -23,7 +23,7 @@ target_sources(golf PRIVATE src/port/frontend_frosted.c src/port/frontend_game.c
 # task-27: dialogs (popup menus, check lists, text entry, ...)
 target_sources(golf PRIVATE src/port/dialogs_frosted.c src/port/dialogs_game.c)
 # task-24: the Options page (tabs of settings over the mods store; options.ini)
-target_sources(golf PRIVATE src/port/options_frosted.c src/port/mods_frosted.c)
+target_sources(golf PRIVATE src/port/options_frosted.c src/port/mods_frosted.c src/port/modbrowser.c)
 # task-28: the reports (one tabbed glass panel)
 target_sources(golf PRIVATE src/port/reports_frosted.c src/port/reports_game.c src/port/clothing_original.c)
 target_sources(golf PRIVATE src/port/portrait_game.c)

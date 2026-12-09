@@ -1,0 +1,44 @@
+# Mod browser (live): open Mods > Browse mods, install "Evening light" from a local file index, turn it on,
+# then uninstall it again. Window pixels for a 1920x1080 window (the layout lines of "modsui: layout" in
+# golf.log give the same numbers). Rows: cheap_snack_bar, evening_light, grumpy_golfers, hard_times, tampered_test (fixture only).
+#   port/tests/sgctl/modbrowser_setup.sh build/tmp/modbrowser
+#   sgctl run port/tests/sgctl/modbrowser.sg exe=build/native/golf.exe game=FOLDER work=A:/abs/path/build/tmp/modbrowser
+# After the run, <work>/mods/evening_light is gone and load_order.toml does not list it.
+launch exe=${exe} game=${game} minutes=6 env="SIMGOLF_DISPLAY=window=1920x1080;SIMGOLF_MODS_DIR=${work}/mods;SIMGOLF_MODS_INDEX=file:///${work}/server/index.json;SIMGOLF_MODS_LOG=1;SIMGOLF_NO_SHELL=1;SIMGOLF_UPDATE_FEED=${work}/none.json"
+sleep 9000
+# start menu: Mods pill, then Browse mods
+bridge wmove x=979 y=799
+sleep 300
+bridge wclick x=979 y=799
+sleep 1500
+bridge wmove x=1471 y=141
+sleep 300
+bridge wclick x=1471 y=141
+sleep 2500
+expect log contains modbrowser: index
+expect log contains loaded (5 mods)
+# select Evening light, press Install
+bridge wmove x=650 y=384
+sleep 300
+bridge wclick x=650 y=384
+sleep 1200
+bridge wmove x=1203 y=770
+sleep 300
+bridge wclick x=1203 y=770
+sleep 2500
+expect log contains modbrowser: install evening_light ok
+# Turn on
+bridge wmove x=1153 y=798
+sleep 300
+bridge wclick x=1153 y=798
+sleep 1200
+expect log contains browser enabled evening_light
+# Uninstall (asks once, then does it)
+bridge wmove x=1365 y=798
+sleep 300
+bridge wclick x=1365 y=798
+sleep 900
+bridge wclick x=1365 y=798
+sleep 1800
+expect log contains modbrowser: uninstall evening_light ok
+stop

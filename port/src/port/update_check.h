@@ -15,3 +15,8 @@ void upd_check_start(UpdState *u);
 // "Update now": download the zip and its .sha256 beside the game, verify, start sgupdate.exe and quit the
 // game. Runs on a worker thread; progress and failure are in u->busy / u->status_text.
 void upd_install_start(UpdState *u);
+
+// A plain download into memory (NUL-terminated, malloc'd, at most max bytes) for the mod browser. The
+// caller has already checked the URL (mods/modrepo.h: https only); a local path or file: URL also works
+// for tests. 1 on success.
+int upd_fetch_memory(const char *url, char **mem, size_t *mem_len, size_t max, int timeout_ms);

@@ -21,6 +21,7 @@ void ui_mods_init(ModsUi *s, ModMgr *m) {
   s->selected = -1;
   s->focus = 1;
   s->drag = s->drag_target = -1;
+  s->br.selected = -1;
   s->view.sort = MM_SORT_LOAD;
   s->log_list = s->log_detail = s->log_apply = s->log_close = s->log_profile = z;
   if (modmgr_count(m) > 0) {   // start on the first loaded mod, else the first in the list
@@ -143,7 +144,10 @@ static int step_selection(ModsUi *s, int dir) {
   return 1;
 }
 
+static int browse_key(ModsUi *s, SDL_Keycode k, int mods);
+
 int ui_mods_key(ModsUi *s, SDL_Keycode k, int mods) {
+  if (s->browsing) return browse_key(s, k, mods);
   if (s->dialog) {
     if (k == SDLK_ESCAPE) {
       s->dialog = MUI_DLG_NONE, s->focus = 1;
@@ -862,7 +866,13 @@ static void draw_dialog(UiCtx *c, ModsUi *s, double now) {
 
 // ------------------------------------------------------------------ the page
 
+#include "port/ui/ui_modbrowse.inc"
+
 void ui_mods_draw(UiCtx *c, ModsUi *s, double now) {
+  if (s->browsing) {
+    br_draw(c, s, now);
+    return;
+  }
   s->log_nsettings = 0;
   s->log_configure = (UiRect){0};
   const UiTokens *t = ui_tokens(c);
@@ -886,11 +896,17 @@ void ui_mods_draw(UiCtx *c, ModsUi *s, double now) {
     char sub[160];
     snprintf(sub, sizeof sub, "%d of %d installed mods load with profile \"%s\"", loaded, total, modmgr_profile(m));
     float tw = ui_text_width(c, UI_TYPE_TITLE, "Mods");
-    ui_text_fit(c, ui_rect(in.x + tw + S(18), in.y + S(4), in.w - tw - S(100), hh), UI_TYPE_CAPTION, t->text_secondary, sub, 0);
+    ui_text_fit(c, ui_rect(in.x + tw + S(18), in.y + S(4), in.w - tw - S(330), hh), UI_TYPE_CAPTION, t->text_secondary, sub, 0);
   }
   UiRect closer = ui_rect(in.x + in.w - hh, in.y, hh, hh);
   s->log_close = closer;
   if (ui_icon_button(c, ui_id("mods.close"), closer, UI_ICON_X, UI_ROUND, "Close (Esc)")) ui_mods_request_close(s);
+  {
+    UiRect bb = ui_rect(closer.x - S(10) - S(210), in.y, S(210), hh);
+    s->log_browse = bb;
+    int dirty0 = modmgr_dirty(m);
+    if (ui_button(c, ui_id("mods.browse"), bb, "Browse mods", UI_ICON_SPARKLE, UI_BTN_PILL, dirty0 || s->dialog ? UI_DISABLED : 0)) ui_mods_browse_open(s);
+  }
 
   // profile bar
   float y = in.y + hh + S(14);
