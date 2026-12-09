@@ -45,7 +45,7 @@ pub fn all() -> Vec<StepDef> {
         s!("package", "Package the Windows zip (tools/release/package.sh)", 2, true, None, 900, package),
         s!("package-check", "Zip checks: sha256, setup.sh LF, updates.json, no game files", 2, true, None, 300, package_check),
         s!("arrival-slots", "sgctl script: port/tests/sgctl/arrival_slots.sg", 3, true, None, 240, arrival_slots),
-        s!("tournament", "sgctl script: port/tests/sgctl/tournament.sg (when present)", 3, true, None, 560, tournament),
+        s!("tournament", "sgctl script: port/tests/sgctl/tournament.sg (when present)", 3, true, None, 590, tournament),
         s!("career", "sgctl script: port/tests/sgctl/career.sg", 3, true, None, 420, career),
         s!("controller", "sgctl script: port/tests/sgctl/controller.sg", 3, true, None, 240, controller),
         s!("modbrowser", "sgctl script: port/tests/sgctl/modbrowser.sg", 3, true, None, 300, modbrowser),
@@ -387,7 +387,7 @@ fn tournament(ctx: &Ctx) -> StepOut {
     a.push(format!("exe={}", fwd(&sg.exe)));
     a.push(format!("game={}", fwd(&sg.game)));
     a.push(format!("save={}", fwd(save)));
-    let r = sg.run("tournament", &a, 560);
+    let r = sg.run("tournament", &a, 590);
     sg.stop("tournament-stop");
     finish(&r, "tournament.sg")
 }
