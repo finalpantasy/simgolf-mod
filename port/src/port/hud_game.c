@@ -478,6 +478,27 @@ void hud_news_posted(void) {
   G16(0x5a6d3c) = year;
 }
 
+static int g_career_seq;
+static double g_career_until;
+// A career item (Hall of Fame, a course record): into the history and shown as the news card for a few
+// seconds, without using the game's one-slot strip (so its random numbers and queue stay as they were).
+void hud_career_notice(const char *text, int golfer_slot, int profile) {
+  (void)profile;
+  if (!hud_on() || !news_history_on()) return;
+  HudMsg *m;
+  if (g_hist_n == HUD_MSG_MAX) {
+    memmove(g_hist, g_hist + 1, sizeof g_hist[0] * (HUD_MSG_MAX - 1));
+    m = &g_hist[HUD_MSG_MAX - 1];
+  } else m = &g_hist[g_hist_n++];
+  memset(m, 0, sizeof *m);
+  copy_str(m->text, sizeof m->text, text);
+  copy_str(m->date, sizeof m->date, g_snap.date);
+  m->t_ms = host_now_ms();
+  m->seq = g_career_seq = ++g_hist_seq;
+  if (golfer_ok(golfer_slot)) { m->show = HUD_SHOW_GOLFER; m->target = golfer_slot; }
+  g_career_until = m->t_ms + 12000;
+}
+
 // A departure is committed even when the original one-slot news strip refuses
 // its message. Preserve that event in modern history without changing the
 // original acceptance result, membership rules or random-number sequence.
@@ -1023,8 +1044,13 @@ static void read_state(HudSnap *s) {
     s->news_on = 1;
     s->news_seq = g_departure_seq;
   }
+  if (g_career_seq && g_career_until > host_now_ms() && !s->news_on) {   // the career card shows while the game says nothing
+    s->news_on = 1;
+    s->news_seq = g_career_seq;
+  }
   s->msg_n = g_hist_n;
   memcpy(s->msgs, g_hist, sizeof g_hist[0] * (size_t)g_hist_n);
+  career_fill_hud(&s->career);
   read_pro(s, flags);
   if (!s->pro_out) shot_readout_reset();
   s->shot_readout = s->pro_shots && shot_readout_copy(s->shot_text);

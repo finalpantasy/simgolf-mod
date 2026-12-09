@@ -1,3 +1,15 @@
+## Unreleased
+
+Golfer careers and a Hall of Fame.
+
+- The club now keeps a career for every golfer: rounds, best round, average score, holes-in-one, eagles, birdies, tournaments played and won, and first and last visit. Course records (lowest round, most aces, eagles, rounds, tournament wins) and season-by-season summaries sit in a new Records & Hall of Fame panel behind the trophy button next to the bell (Frosted HUD).
+- Golfers who hit a milestone (a hole-in-one, a tournament win, 3 eagles, 50 rounds, or a round well under par) enter the Hall of Fame, with a news item. A new course record also gets one.
+- The Frosted golfer profile shows career highlights. The original-style profile and an original-style Records page are not done yet.
+- Careers live in `<save>.sve.career.txt` next to the save, tied to the save by size and checksum. The .sve is unchanged, and an older save starts from the membership book.
+- Optional aging (off by default): golfers get a year older each game year, very old regulars retire with a news item, and a relative takes over the profile. Turn it on in Options or with `gameplay.career_aging=1`. Money won and longest drive are not tracked because the game does not record them.
+- Settings in `[gameplay]`: `career_stats`, `career_aging`, `career_retire_age`, `career_hof_rounds`, `career_hof_eagles`, `career_hof_ace`, `career_hof_champion`.
+- Developer tools: `sgctl launch` copies a save's `.career.txt` companion too.
+
 ## 0.1.43 - 2026-12-08
 
 Golfer clothing colors, a fix for vanishing golfers, and faster new courses.

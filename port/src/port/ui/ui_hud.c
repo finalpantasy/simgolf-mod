@@ -332,9 +332,10 @@ int ui_hud_escape(UiHud *h, const HudSnap *s, HudAction *out, int max_out, const
   Acts a = {out, 0, max_out};
   const char *w = "menu";
   int on = active_item(s);
-  if (h->msg_open || h->hist_open) {
+  if (h->msg_open || h->hist_open || h->rec_open) {
     h->msg_open = 0;
     h->hist_open = 0;
+    h->rec_open = 0;
     w = "message";
   } else if (h->density == HUD_JWE && h->bar_open) {
     h->bar_open = 0;
@@ -1224,7 +1225,7 @@ static void bars(UiCtx *c, UiHud *hud, const HudSnap *s, SDL_Texture *const *art
     static const UiIcon seg_icons[2] = {UI_ICON_PLAY, UI_ICON_PAUSE};
     float cw = stats_row_width(c, s, 0), segw = speed_width(c, s), pad = ui_s(c, 12);
     float dw = ui_text_width(c, UI_TYPE_CAPTION, s->date);
-    float bell = ui_s(c, 30), bellw = bell + ui_s(c, 6);   // task-62: the message history's bell, at the left end
+    float bell = ui_s(c, 30), bellw = 2 * (bell + ui_s(c, 6));   // task-62: the message history's bell, at the left end, and the Records trophy beside it
     char air_values[48];weather_values(s,air_values,sizeof air_values);
     float weather_w=s->weather_report?ui_s(c,34)+(s->weather_air_valid?ui_text_width(c,UI_TYPE_CAPTION,air_values)+ui_s(c,12):0):0;
     float ch = ui_s(c, 40), w = bellw + weather_w + pad + cw + pad + dw + ui_s(c, 12) + segw + ui_s(c, 8);
@@ -1238,9 +1239,17 @@ static void bars(UiCtx *c, UiHud *hud, const HudSnap *s, SDL_Texture *const *art
                          newest ? "Messages: what the club has told you" : "Messages (none yet)")) {
         hud->hist_open = !hud->hist_open;
         hud->msg_open = 0;
+        hud->rec_open = 0;
       }
       if (newest > hud->seen_seq && !hud->hist_open)   // unread: a dot on the bell
         uid_rrect(ui_drawer(c), ui_rect(br.x + br.w - ui_s(c, 11), br.y + ui_s(c, 3), ui_s(c, 8), ui_s(c, 8)), ui_s(c, 4), ui_tokens(c)->danger);
+      UiRect tr = ui_rect(br.x + bell + ui_s(c, 6), br.y, bell, bell);   // the records trophy
+      if (ui_icon_button(c, ui_id("hud.records"), tr, UI_ICON_TROPHY, UI_COMPACT | (hud->rec_open ? UI_SELECTED : 0),
+                         "Records & Hall of Fame: course records, seasons and the golfers inducted")) {
+        hud->rec_open = !hud->rec_open;
+        hud->hist_open = 0;
+        hud->msg_open = 0;
+      }
     }
     if(s->weather_report)weather_icon(c,s,ui_rect(cl.x+bellw,cy-bell/2,weather_w-ui_s(c,4),bell));
     float x = stats_row(c, s, cl.x + bellw + weather_w + pad, cy, 0, 0) + pad;
@@ -2092,9 +2101,139 @@ static void history_panel(UiCtx *c, UiHud *hud, const HudSnap *s, Acts *a) {
   ui_vscroll_end(c);
 }
 
+// ------------------------------------------------------------------ Records and Hall of Fame (careers)
+//
+// The trophy button beside the bell opens this panel: course records, a summary of each season and
+// the Hall of Fame, all from the snapshot's CareerHud (golf/career_game.c keeps the numbers). A Hall of
+// Fame row jumps the camera to the golfer when they are on the course.
+static void rec_row(UiCtx *c, UiRect r, const char *label, const char *value, const char *who) {
+  const UiTokens *t = ui_tokens(c);
+  float rad = ui_s(c, 10), pad = ui_s(c, 10);
+  uid_rrect(ui_drawer(c), r, rad, t->surface_inset);
+  uid_rrect_stroke(ui_drawer(c), r, rad, ui_s(c, 1), t->surface_inset_border);
+  float lw = ui_s(c, 128);
+  ui_text_fit(c, ui_rect(r.x + pad, r.y, lw, r.h), UI_TYPE_CAPTION, t->text_secondary, label, 0);
+  ui_text_fit(c, ui_rect(r.x + pad + lw, r.y, r.w - 2 * pad - lw, r.h), UI_TYPE_LABEL, value[0] ? t->text_primary : t->text_tertiary,
+              value[0] ? value : "none yet", 0);
+  (void)who;
+}
+
+static void records_panel(UiCtx *c, UiHud *hud, const HudSnap *s, Acts *a) {
+  const UiTokens *t = ui_tokens(c);
+  const CareerHud *v = &s->career;
+  UiRect scr = ui_screen(c);
+  float mg = ui_s(c, 14), top = ui_s(c, 14 + 40 + 10), pad = ui_s(c, 12), rg = ui_s(c, 5);
+  float w = fminf(ui_s(c, 470), scr.w - 2 * mg), head = ui_s(c, 34);
+  float maxh = fminf(scr.h - top - ui_s(c, 90), ui_s(c, 640));
+  float rh = ui_s(c, 34), sh = ui_s(c, 58), hh = ui_s(c, 44), sec = ui_s(c, 26);
+  int hn = v->hof_n, sn = v->season_n;
+  float rows_h = 5 * (rh + rg) + sec;                               // the five records
+  rows_h += sec + (sn ? sn * (sh + rg) : ui_s(c, 30));              // seasons
+  rows_h += sec + (hn ? hn * (hh + rg) : ui_s(c, 30));              // the Hall
+  float view_h = fminf(rows_h, maxh - head - 2 * pad);
+  float h = pad + head + view_h + pad;
+  float k = ui_anim(c, ui_id("hud.records.panel"), 1, t->motion_open);
+  UiRect r = ui_rect_round(ui_anchor(scr, w, h, UI_TOP_RIGHT, mg, top - (1 - k) * ui_s(c, 12)));
+  ui_panel(c, r, ui_s(c, 18), UI_PANEL_READABLE);
+  ui_text_in(c, ui_rect(r.x + pad + ui_s(c, 2), r.y + pad, w - 2 * pad - ui_s(c, 40), head), UI_TYPE_HEADING, t->text_primary, "Records & Hall of Fame", 0);
+  if (ui_icon_button(c, ui_id("hud.records.close"), ui_rect(r.x + r.w - pad - ui_s(c, 30), r.y + pad + (head - ui_s(c, 30)) / 2, ui_s(c, 30), ui_s(c, 30)),
+                     UI_ICON_X, UI_COMPACT, "Close"))
+    hud->rec_open = 0;
+  UiRect view = ui_rect(r.x + pad, r.y + pad + head, w - 2 * pad, view_h);
+  if (!v->on) {
+    ui_text_in(c, view, UI_TYPE_CAPTION, t->text_secondary, "Golfer careers are off (Options > Gameplay).", 0);
+    return;
+  }
+  float off = ui_vscroll_begin(c, ui_id("hud.records.scroll"), view, rows_h, ui_s(c, 48));
+  float y = view.y + off;
+  char val[120], tmp[48];
+  UiRect lr;
+#define SECTION(txt) do { lr = ui_rect(view.x + ui_s(c, 2), y, view.w, sec); \
+    if (lr.y + lr.h > view.y && lr.y < view.y + view.h) ui_text_in(c, lr, UI_TYPE_LABEL, t->accent_soft_text, txt, 0); y += sec; } while (0)
+#define ROW_VISIBLE(hgt) (y + (hgt) > view.y && y < view.y + view.h)
+  SECTION("Course records");
+  struct { const char *label; } labels[5] = {{"Lowest round"}, {"Most aces"}, {"Most eagles"}, {"Most rounds"}, {"Tourney wins"}};
+  for (int i = 0; i < 5; i++) {
+    val[0] = 0;
+    if (i == 0 && v->low_strokes) { snprintf(val, sizeof val, "%d (%+d)  %s", v->low_strokes, v->low_strokes - v->low_par, v->low_name); if (v->low_date[0]) { size_t k = strlen(val); snprintf(val + k, sizeof val - k, ", %s", v->low_date); } }
+    if (i == 1 && v->aces) snprintf(val, sizeof val, "%d  %s", v->aces, v->aces_name);
+    if (i == 2 && v->eagles) snprintf(val, sizeof val, "%d  %s", v->eagles, v->eagles_name);
+    if (i == 3 && v->rounds) snprintf(val, sizeof val, "%d  %s", v->rounds, v->rounds_name);
+    if (i == 4 && v->wins) snprintf(val, sizeof val, "%d  %s", v->wins, v->wins_name);
+    if (ROW_VISIBLE(rh)) rec_row(c, ui_rect(view.x, y, view.w, rh), labels[i].label, val, NULL);
+    y += rh + rg;
+  }
+  SECTION("Seasons");
+  if (!sn) {
+    if (ROW_VISIBLE(sec)) ui_text_in(c, ui_rect(view.x + ui_s(c, 4), y, view.w, ui_s(c, 28)), UI_TYPE_CAPTION, t->text_secondary, "A season fills in as golfers finish rounds.", 0);
+    y += ui_s(c, 30);
+  }
+  for (int i = 0; i < sn; i++) {
+    const typeof(v->season[0]) *q = &v->season[i];
+    UiRect rr = ui_rect(view.x, y, view.w, sh);
+    y += sh + rg;
+    if (rr.y + rr.h < view.y || rr.y > view.y + view.h) continue;
+    float rad = ui_s(c, 10), p2 = ui_s(c, 10);
+    uid_rrect(ui_drawer(c), rr, rad, t->surface_inset);
+    uid_rrect_stroke(ui_drawer(c), rr, rad, ui_s(c, 1), t->surface_inset_border);
+    snprintf(tmp, sizeof tmp, "%d", q->year);
+    ui_text_in(c, ui_rect(rr.x + p2, rr.y + ui_s(c, 6), ui_s(c, 52), ui_s(c, 24)), UI_TYPE_LABEL, t->text_primary, tmp, 0);
+    if (q->rounds) snprintf(val, sizeof val, "%d rounds, average %+.1f to par", q->rounds, q->avg_x10 / 10.0);
+    else snprintf(val, sizeof val, "no finished rounds");
+    ui_text_fit(c, ui_rect(rr.x + p2 + ui_s(c, 52), rr.y + ui_s(c, 6), rr.w - 2 * p2 - ui_s(c, 52), ui_s(c, 24)), UI_TYPE_CAPTION, t->text_primary, val, 0);
+    int n = 0;
+    val[0] = 0;
+    if (q->best_strokes) n += snprintf(val + n, sizeof val - n, "best %d (%+d) %s", q->best_strokes, q->best_strokes - q->best_par, q->best_name);
+    if (q->aces) n += snprintf(val + n, sizeof val - n, "%s%d ace%s", n ? ", " : "", q->aces, q->aces == 1 ? "" : "s");
+    if (q->eagles) n += snprintf(val + n, sizeof val - n, "%s%d eagle%s", n ? ", " : "", q->eagles, q->eagles == 1 ? "" : "s");
+    if (q->tournaments) n += snprintf(val + n, sizeof val - n, "%s%d tournament%s%s%s", n ? ", " : "", q->tournaments, q->tournaments == 1 ? "" : "s", q->champion[0] ? ", won by " : "", q->champion);
+    if (q->inducted) n += snprintf(val + n, sizeof val - n, "%s%d inducted", n ? ", " : "", q->inducted);
+    if (q->retired) n += snprintf(val + n, sizeof val - n, "%s%d retired", n ? ", " : "", q->retired);
+    ui_text_fit(c, ui_rect(rr.x + p2, rr.y + ui_s(c, 30), rr.w - 2 * p2, ui_s(c, 22)), UI_TYPE_CAPTION, t->text_secondary, n ? val : "nothing out of the ordinary", 0);
+  }
+  snprintf(tmp, sizeof tmp, "Hall of Fame  (%d)", v->hof_total);
+  SECTION(tmp);
+  if (!hn) {
+    if (ROW_VISIBLE(sec)) ui_text_in(c, ui_rect(view.x + ui_s(c, 4), y, view.w, ui_s(c, 28)), UI_TYPE_CAPTION, t->text_secondary, "A hole-in-one or a tournament win gets a golfer in.", 0);
+    y += ui_s(c, 30);
+  }
+  for (int i = 0; i < hn; i++) {
+    const typeof(v->hof[0]) *q = &v->hof[i];
+    UiRect rr = ui_rect(view.x, y, view.w, hh);
+    y += hh + rg;
+    if (rr.y + rr.h < view.y || rr.y > view.y + view.h) continue;
+    uint32_t id = ui_idi(ui_id("hud.records.hof"), i);
+    float rad = ui_s(c, 10), p2 = ui_s(c, 10);
+    int target = q->slot >= 0;
+    if (target) ui_hit(c, rr, rad, id, UI_HIT_BLOCK | UI_HIT_INTERACT);
+    float hov = target ? ui_anim(c, id, ui_is_hot(c, id) ? 1.0f : 0.0f, t->motion_hover) : 0;
+    uid_rrect(ui_drawer(c), rr, rad, uid_mix(t->surface_inset, t->tile_fill_on, hov));
+    uid_rrect_stroke(ui_drawer(c), rr, rad, ui_s(c, 1), t->surface_inset_border);
+    ui_icon(c, UI_ICON_TROPHY, ui_rect(rr.x + p2, rr.y + (hh - ui_s(c, 24)) / 2, ui_s(c, 24), ui_s(c, 24)), ui_s(c, 20), t->accent_soft_text);
+    float tx = rr.x + p2 + ui_s(c, 34), tw = rr.w - 2 * p2 - ui_s(c, 34) - (target ? ui_s(c, 22) : 0);
+    float dw = ui_text_width(c, UI_TYPE_CAPTION, q->date) + ui_s(c, 6);
+    ui_text_fit(c, ui_rect(tx, rr.y + ui_s(c, 4), tw - dw, ui_s(c, 22)), UI_TYPE_LABEL, t->text_primary, q->name, 0);
+    ui_text_in(c, ui_rect(tx + tw - dw, rr.y + ui_s(c, 4), dw, ui_s(c, 22)), UI_TYPE_CAPTION, t->text_secondary, q->date, 1);
+    snprintf(val, sizeof val, "for %s", q->reason);
+    ui_text_fit(c, ui_rect(tx, rr.y + ui_s(c, 24), tw, ui_s(c, 18)), UI_TYPE_CAPTION, t->text_secondary, val, 0);
+    if (target) {
+      ui_icon(c, UI_ICON_EYE, ui_rect(rr.x + rr.w - p2 - ui_s(c, 18), rr.y + (hh - ui_s(c, 18)) / 2, ui_s(c, 18), ui_s(c, 18)), ui_s(c, 16), t->accent_soft_text);
+      ui_tooltip(c, id, rr, "Show this golfer on the course");
+      if (ui_clicked(c, id)) {
+        act(a, (HudAction){HUD_ACT_SHOW, HUD_SHOW_GOLFER, q->slot, 0, 0});
+        hud->rec_open = 0;
+      }
+    }
+  }
+#undef SECTION
+#undef ROW_VISIBLE
+  ui_vscroll_end(c);
+}
+
 static void news_ui(UiCtx *c, UiHud *hud, const HudSnap *s, SDL_Texture *const *art, Acts *a) {
   if (s->msg_n && s->msgs[s->msg_n - 1].seq > hud->seen_seq && hud->hist_open) hud->seen_seq = s->msgs[s->msg_n - 1].seq;
-  if (hud->hist_open) history_panel(c, hud, s, a);
+  if (hud->rec_open) records_panel(c, hud, s, a);
+  else if (hud->hist_open) history_panel(c, hud, s, a);
   else news_card(c, hud, s, art, a);
 }
 

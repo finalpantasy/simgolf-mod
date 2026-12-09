@@ -20,6 +20,7 @@ int rp_game_active(void);
 
 #include "port/ui/ui_kit.h"
 #include "port/ui/ui_course_map.h"
+#include "port/golf/career_view.h"
 
 enum { RP_AL_LEFT = 0, RP_AL_CENTRE = 1, RP_AL_RIGHT = 2 };
 
@@ -46,6 +47,7 @@ typedef struct {
   uint32_t magic, serial;
   uint32_t clothing_rgb[3];
   int clothing_picker, clothing_mask;
+  CareerProfileView career;   // RP_PROFILE: the golfer's career highlights (golf/career_game.c)
   int kind;              // RP_*
   char title[64];        // the report's own title (first title-font text)
   int32_t ext[8];        // task-73 pages: kind specific numbers (golf's hover, a nested editor is open, ...)

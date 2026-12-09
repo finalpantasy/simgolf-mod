@@ -207,7 +207,7 @@ static void pf_read(const RpSnap *s, Prof *p) {
 
 // design height of the panel at scale 1 (used to fit it on small screens)
 #define PF_W 1240.0f
-#define PF_TOP 344.0f
+#define PF_TOP 424.0f
 #define PF_SAY_ROW 40.0f
 #define PF_H (28 + 44 + 14 + PF_TOP + 16 + 22 + 11 * PF_SAY_ROW + 14 + 44 + 28)
 
@@ -327,6 +327,43 @@ static int rgb_picker(UiCtx *c,RpAction *action) {
   }
   if(done)g_rgb_part=-1;
   return done;
+}
+
+// The golfer's career at this club: four tiles and a line of dates (golf/career_game.c keeps the numbers).
+static void career_highlights(UiCtx *c, const RpSnap *s, float x, float y, float w) {
+  const UiTokens *t = ui_tokens(c);
+  UiDraw *d = ui_drawer(c);
+  const CareerProfileView *v = &s->career;
+  if (!v->on) return;
+  float th = ui_s(c, 56), tw = (w - 3 * ui_s(c, 10)) / 4;
+  char val[4][48];
+  const char *lab[4] = {"Career rounds", "Aces / eagles", "Tournaments", "Hall of Fame"};
+  if (v->rounds > 0) {
+    if (v->has_avg) snprintf(val[0], sizeof val[0], "%d  (%+.1f)", v->rounds, v->avg_x10 / 10.0);
+    else snprintf(val[0], sizeof val[0], "%d", v->rounds);
+  } else snprintf(val[0], sizeof val[0], "-");
+  snprintf(val[1], sizeof val[1], "%d / %d", v->aces, v->eagles);
+  if (v->tournaments) snprintf(val[2], sizeof val[2], "%d  (%d won)", v->tournaments, v->wins);
+  else snprintf(val[2], sizeof val[2], "-");
+  if (v->hof) snprintf(val[3], sizeof val[3], "%s", v->hof_date);
+  else snprintf(val[3], sizeof val[3], "Not yet");
+  for (int i = 0; i < 4; i++) {
+    UiRect r = ui_rect(x + i * (tw + ui_s(c, 10)), y, tw, th);
+    uid_rrect(d, r, ui_s(c, t->radius_tile), uid_alpha(t->surface_inset, 0.55f));
+    if (i == 3 && v->hof) uid_rrect_stroke(d, r, ui_s(c, t->radius_tile), ui_s(c, 2), t->accent);
+    ui_text_in(c, ui_rect(r.x + ui_s(c, 12), r.y + ui_s(c, 6), r.w - ui_s(c, 24), ui_font(c, UI_TYPE_CAPTION).line), UI_TYPE_CAPTION, t->text_tertiary, lab[i], 0);
+    ui_text_fit(c, ui_rect(r.x + ui_s(c, 12), r.y + ui_s(c, 25), r.w - ui_s(c, 24), ui_font(c, UI_TYPE_HEADING).line), UI_TYPE_HEADING,
+                (i == 3 && v->hof) ? t->accent_soft_text : t->text_primary, val[i], 0);
+  }
+  char line[160];
+  int n = 0;
+  if (v->visits > 0 || v->rounds > 0) {
+    n += snprintf(line + n, sizeof line - n, "First seen %s, last seen %s", v->first, v->last);
+    if (v->best_strokes) n += snprintf(line + n, sizeof line - n, "  |  Best round %d (%+d)", v->best_strokes, v->best_strokes - v->best_par);
+    if (v->age) n += snprintf(line + n, sizeof line - n, "  |  Age %d", v->age);
+    if (v->hof) n += snprintf(line + n, sizeof line - n, "  |  In the Hall of Fame for %s", v->hof_reason);
+  } else snprintf(line, sizeof line, "No career yet: it starts the first time this golfer plays your course.");
+  ui_text_fit(c, ui_rect(x + ui_s(c, 2), y + th + ui_s(c, 6), w, ui_s(c, 20)), UI_TYPE_CAPTION, t->text_secondary, line, 0);
 }
 
 static int draw_profile(UiCtx *c, const RpSnap *s, SDL_Texture *const *art, RpAction *acts, int max) {
@@ -487,6 +524,8 @@ static int draw_profile(UiCtx *c, const RpSnap *s, SDL_Texture *const *art, RpAc
                   UI_TYPE_HEADING, t->text_primary, v, 0);
     }
     cy += th + ui_s(c, 12);
+    career_highlights(c, s, C.x, cy, C.w);
+    cy += ui_s(c, 56) + ui_s(c, 6) + ui_s(c, 20) + ui_s(c, 10);
     // the bio: a control (golf opens its text editor), live while it is typed
     float bh = ui_s(c, 118);
     UiRect br = ui_rect(C.x, cy, C.w, bh);

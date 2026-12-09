@@ -1,0 +1,11 @@
+{
+ "comment": "Golfer careers (golf/career_game.c). A new game (FUN_004315e0, next to clothing_reset) clears the careers, and the main loop's tick (FUN_0040f5c0, right before the clock advances) reads the golfer table once per game tick, so no hole or round is missed at any speed and no other game function changes. Applies after golf.clothing.json.",
+ "patches": {
+  "FUN_004315e0": [["clothing_reset();", "clothing_reset();\n      career_new_game();"]],
+  "FUN_0040f5c0": [["      DAT_00834170 = DAT_00834170 + 1;\n      if ((DAT_0059e7b8 & 8) != 0) {", "      career_frame();\n      DAT_00834170 = DAT_00834170 + 1;\n      if ((DAT_0059e7b8 & 8) != 0) {"]]
+ },
+ "gen_patches": {
+  "FUN_004315e0": [["clothing_reset();", "clothing_reset();\n      career_new_game();"]],
+  "FUN_0040f5c0": [["      DAT_00834170 = DAT_00834170 + 1;\n      if ((DAT_0059e7b8 & 8) != 0) {", "      career_frame();\n      DAT_00834170 = DAT_00834170 + 1;\n      if ((DAT_0059e7b8 & 8) != 0) {"]]
+ }
+}
