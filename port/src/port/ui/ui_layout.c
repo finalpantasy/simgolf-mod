@@ -3,10 +3,19 @@
 
 #include <math.h>
 
+static int g_handheld;   // a handheld screen (Steam Deck, 1280x800): see ui_layout_set_handheld
+
+void ui_layout_set_handheld(int on) { g_handheld = on != 0; }
+int ui_layout_handheld(void) { return g_handheld; }
+
 float ui_scale_for_height(int screen_h) {
   if (screen_h <= 0) return 1.0f;
   float s = floorf(screen_h / 1080.0f * 4.0f + 0.5f) / 4.0f;
-  return s < 0.75f ? 0.75f : s;
+  if (s < 0.75f) s = 0.75f;
+  // 0.75 on a 7 inch panel is a 9 px label: handheld screens never go under 1.25 (dialogs still shrink
+  // it to fit their screen, see dlg_scale).
+  if (g_handheld && s < 1.25f) s = 1.25f;
+  return s;
 }
 
 float ui_px(float scale, float v) { return floorf(v * scale + 0.5f); }

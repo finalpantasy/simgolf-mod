@@ -49,6 +49,9 @@ int km_event_is(const SDL_Event *e, const char *id);
 void km_reset(int modern);
 // 1 when the active profile is the modern one.
 int km_modern(void);
+// A controller button doing an action by id as its key would (keymap.c); 0 when that is not possible now.
+int km_press(const char *id, int down);
+const char *km_label_of(const char *id);   // the action's label, NULL when unknown
 
 #ifdef __cplusplus
 }

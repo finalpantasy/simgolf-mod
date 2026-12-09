@@ -302,6 +302,49 @@ void km_reset(int modern) {
   }
 }
 
+// A controller button (or any other source with no key) doing an action by its id, as its key would: a typed
+// character once, a virtual key held until the release, a camera pan key held. The Options page and the HUD
+// read keys themselves, so for those the action's primary key is sent as a key event. 0 when the id is
+// unknown or the course view is not in charge of the keys (dialogs and text entry get no stray hotkeys).
+int km_press(const char *id, int down) {
+  for (int a = 0; a < NACT; a++) {
+    const Act *act = &k_act[a];
+    if (strcmp(act->id, id)) continue;
+    if (act->kind == K_OPT || act->kind == K_STORE) {
+      Combo c;
+      binding(a, 0, &c);
+      if (!c.sym) return 0;
+      SDL_Event e;
+      memset(&e, 0, sizeof e);
+      e.type = down ? SDL_KEYDOWN : SDL_KEYUP;
+      e.key.state = down ? SDL_PRESSED : SDL_RELEASED;
+      e.key.keysym.sym = c.sym;
+      e.key.keysym.scancode = SDL_GetScancodeFromKey(c.sym);
+      e.key.keysym.mod = (Uint16)((c.mods & M_SHIFT ? KMOD_LSHIFT : 0) | (c.mods & M_CTRL ? KMOD_LCTRL : 0) |
+                                  (c.mods & M_ALT ? KMOD_LALT : 0));
+      SDL_PushEvent(&e);
+      return 1;
+    }
+    if (!camera_input_active()) return 0;
+    if (act->kind == K_CHAR) {
+      if (down) win_key_char(act->arg);
+    } else if (act->kind == K_VK) {
+      win_key_vk(act->arg, down);
+    } else {
+      camera_input_pan_key(act->arg, down);
+    }
+    return 1;
+  }
+  return 0;
+}
+
+// The label of an action ("Pause"), or NULL for an unknown id.
+const char *km_label_of(const char *id) {
+  for (int a = 0; a < NACT; a++)
+    if (!strcmp(k_act[a].id, id)) return k_act[a].label;
+  return NULL;
+}
+
 // ------------------------------------------------------------------ the event pump
 
 // Keys we took on their way down: their release is ours too.
