@@ -1,0 +1,35 @@
+{
+ "comment": "New-course speed: the sprite cutter's pixel scans, the surface byte fill and the keyed blit's unflipped row copy use word/SSE2 code (golf/fast_scan.h). Same results as the original loops (port/tests/native/fast_scan_equiv.c).",
+ "gen_patches": {
+  "FUN_00492000": [
+   [
+    "        iVar8 = 0;\n        *(undefined4 *)((int)this + 0x24) = 0;\n        if (0 < iVar6) {",
+    "        iVar8 = 0;\n        *(undefined4 *)((int)this + 0x24) = sg_cut_blank_rows_top((const uint8_t *)iVar3, param_5, param_4, iVar6, param_7 != '\u0000');\n        goto LAB_00492159;\n        if (0 < iVar6) {"
+   ],
+   [
+    "        *(int *)((int)this + 0x14) = iVar6 - *(int *)((int)this + 0x24);\n        if (0 < iVar6) {",
+    "        *(int *)((int)this + 0x14) = iVar6 - *(int *)((int)this + 0x24);\n        *(int *)((int)this + 0x14) -= sg_cut_blank_rows_bottom((const uint8_t *)iVar3, param_5, param_4, iVar6, param_7 != '\u0000');\n        goto LAB_004921ec;\n        if (0 < iVar6) {"
+   ],
+   [
+    "        iVar3 = *(int *)((int)this + 0x14);\n        *(int *)((int)this + 0x20) = param_4;\n        if (0 < iVar3) {",
+    "        iVar3 = *(int *)((int)this + 0x14);\n        *(int *)((int)this + 0x20) = param_4;\n        if (0 < iVar3) {\n          *(int *)((int)this + 0x20) = sg_cut_min_left((const uint8_t *)iVar6, param_5, param_4, iVar3, param_7 != '\u0000');\n          iVar3 = 0;\n        }\n        if (0 < iVar3) {"
+   ],
+   [
+    "        iVar3 = *(int *)((int)this + 0x14);\n        iVar8 = param_4;\n        if (0 < iVar3) {",
+    "        iVar3 = *(int *)((int)this + 0x14);\n        iVar8 = param_4;\n        if (0 < iVar3) {\n          iVar8 = sg_cut_min_right((const uint8_t *)iVar6, param_5, param_4, iVar3, param_7 != '\u0000');\n          iVar3 = 0;\n        }\n        if (0 < iVar3) {"
+   ]
+  ],
+  "FUN_10011dd0": [
+   [
+    "      do {\n        for (; uVar5 = local_10 & 3, uVar4 != 0; uVar4 = uVar4 - 1) {\n          *puVar3 = CONCAT22(CONCAT11(param_2,param_2),CONCAT11(param_2,param_2));\n          puVar3 = puVar3 + 1;\n        }\n        for (; uVar5 != 0; uVar5 = uVar5 - 1) {\n          *(undefined1 *)puVar3 = param_2;\n          puVar3 = (undefined4 *)((int)puVar3 + 1);\n        }\n",
+    "      do {\n        memset(puVar3, (int)(uint8_t)param_2, local_10);\n        puVar3 = (undefined4 *)((int)puVar3 + local_10);\n"
+   ]
+  ],
+  "FUN_1005ed80": [
+   [
+    "\n        _DAT_1012861c = DAT_10128678 - DAT_10128650;\n        _DAT_10128648 = DAT_10128644 - DAT_10128650;\n        iVar4 = DAT_10128650;\n        do {\n          do {\n            if (*pbVar12 < 0xfe) {\n              *pbVar8 = *pbVar12;\n            }\n            pbVar12 = pbVar12 + 1;\n            pbVar8 = pbVar8 + 1;\n            iVar4 = iVar4 + -1;\n          } while (iVar4 != 0);\n",
+    "\n        _DAT_1012861c = DAT_10128678 - DAT_10128650;\n        _DAT_10128648 = DAT_10128644 - DAT_10128650;\n        iVar4 = DAT_10128650;\n        do {\n          sg_keyed_row_copy(pbVar8, pbVar12, iVar4);\n          pbVar12 = pbVar12 + iVar4;\n          pbVar8 = pbVar8 + iVar4;\n          iVar4 = 0;\n"
+   ]
+  ]
+ }
+}

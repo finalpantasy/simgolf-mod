@@ -58,20 +58,29 @@ float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
 const uint8_t kBayer[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 
+// floorf for |x| < 1e9 without the libm call (same value); other inputs use floorf.
+inline float floor_f(float x) {
+  if (!(fabsf(x) < 1e9f)) return floorf(x);
+  float t = (float)(int)x;
+  return t > x ? t - 1.0f : t;
+}
+inline int floor_i(float x) { return (int)floor_f(x); }
+
 int wrap(int i, int n) {
+  if ((unsigned)i < (unsigned)n) return i;   // the common case: skip the division
   i %= n;
   return i < 0 ? i + n : i;
 }
 
 void sampleNearest(const Texture &t, float u, float v, float out[4]) {
-  int x = wrap((int)floorf(u * t.w), t.w), y = wrap((int)floorf(v * t.h), t.h);
+  int x = wrap(floor_i(u * t.w), t.w), y = wrap(floor_i(v * t.h), t.h);
   const uint8_t *p = &t.rgba[(y * t.w + x) * 4];
   for (int i = 0; i < 4; i++) out[i] = p[i] / 255.0f;
 }
 
 void sampleLinear(const Texture &t, float u, float v, float out[4]) {
   float fu = u * t.w - 0.5f, fv = v * t.h - 0.5f;
-  float x0f = floorf(fu), y0f = floorf(fv);
+  float x0f = floor_f(fu), y0f = floor_f(fv);
   float a = fu - x0f, b = fv - y0f;
   int x0 = wrap((int)x0f, t.w), y0 = wrap((int)y0f, t.h);
   int x1 = wrap(x0 + 1, t.w), y1 = wrap(y0 + 1, t.h);
@@ -322,7 +331,7 @@ void Context::plot(int x, int row, const float rgba[4]) {
   }
   float d = dither ? (kBayer[row & 3][x & 3] + 0.5f) / 16.0f : 0.5f;
   auto q = [&](float v) {
-    int i = (int)floorf(clamp01(v) * 31 + d);
+    int i = floor_i(clamp01(v) * 31 + d);
     return i > 31 ? 31 : i;
   };
   dst = (uint16_t)((q(r) << 10) | (q(g) << 5) | q(b));
