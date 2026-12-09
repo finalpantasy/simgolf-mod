@@ -112,7 +112,8 @@ int fs_resolve(const char *dospath, char *out, int outlen, int for_write) {
 }
 
 // A .sve the game wrote gets a record of the loaded mods next to it (task-11).
-void fs_written(const char *realpath) { mods_save_written(realpath); living_written(realpath); }
+void clothing_written(const char *path);
+void fs_written(const char *realpath) { mods_save_written(realpath); living_written(realpath); clothing_written(realpath); }
 void fs_deleted(const char *realpath) { (void)realpath; }
 
 int fs_commit(int fd) { return _commit(fd) == 0; }

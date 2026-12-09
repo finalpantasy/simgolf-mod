@@ -27,6 +27,7 @@
 #include "port/host.h"
 #include "port/staff.h"
 #include "port/golf/camera_input.h"
+#include "port/golf/clothing_rgb.h"
 
 #define G32(a) (*(volatile int32_t *)(uintptr_t)(a))
 #define SCREEN_STATE 0x569498
@@ -1119,6 +1120,12 @@ static void rp_frame_body(int present) {
     // task-102: whose page it is and, for the player's pro before the first skill setup, the points golf will give
     // (FUN_004065c0: 10, plus 3 for each accomplishment already won in the table at 0x4c15a0)
     g_snap.ext[1] = gi;
+    g_snap.clothing_picker = clothing_rgb_enabled();
+    g_snap.clothing_mask = 0;
+    for (int part=0;part<3;part++) {
+      g_snap.clothing_rgb[part]=0x808080;
+      if(clothing_rgb_get(gi,part,&g_snap.clothing_rgb[part]))g_snap.clothing_mask|=1<<part;
+    }
     int set_up = (*(volatile uint16_t *)(uintptr_t)0x4c2c9c) != 0;
     for (int i = 0; i < 10; i++) set_up |= *(volatile uint8_t *)(uintptr_t)(0x5a5a04 + i) != 0;
     int pts = 10;
@@ -1179,6 +1186,12 @@ static void rp_frame_body(int present) {
         g_snap.ext[7] = g_pair_stories ? 1 : 2;
         if (g_log_on()) fprintf(stderr,"reports: pairing stories %s\n",g_pair_stories ? "on" : "off");
       }
+      continue;
+    }
+    if(g_kind==RP_PROFILE && a.kind==RP_A_CLOTHING) {
+      int part=((unsigned)a.arg>>24)&3;
+      int enabled=((unsigned)a.arg>>26)&1;
+      clothing_rgb_set(g_snap.ext[1],part,(unsigned)a.arg&0xffffff,enabled);
       continue;
     }
     if (a.kind == RP_A_CLOSE || a.kind == RP_A_TAB) {

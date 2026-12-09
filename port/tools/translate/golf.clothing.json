@@ -1,5 +1,12 @@
 {
- "comment": "Restore composeGolferPalette 0x00462020 from x86. Keep legacy translation and its slot/head guards reachable for comparison.",
- "patches": {"FUN_00462020": [["local_308 = 0;", "if (fix_clothing_palette_on()) return compose_golfer_palette(param_1);\n  local_308 = 0;"]]},
+ "comment": "Restore composeGolferPalette 0x00462020 from x86. Keep legacy translation and its slot/head guards reachable for comparison. FUN_004315e0 (new game reset) clears the chosen clothing colors; 'gen_patches' is the same change against the current build/gen (tools/genpatch), where roster_seed(1) already stands before the return.",
+ "patches": {
+  "FUN_00462020": [["local_308 = 0;", "if (fix_clothing_palette_on()) return compose_golfer_palette(param_1);\n  local_308 = 0;"]],
+  "FUN_004315e0": [["return uVar5;", "clothing_reset();\n      return uVar5;"]]
+ },
+ "gen_patches": {
+  "FUN_00462020": [["local_308 = 0;", "if (fix_clothing_palette_on()) return compose_golfer_palette(param_1);\n  local_308 = 0;"]],
+  "FUN_004315e0": [["roster_seed(1);", "roster_seed(1);\n      clothing_reset();"]]
+ },
  "required_patch_counts": {"FUN_00462020": [["local_308 = 0;", 1]]}
 }

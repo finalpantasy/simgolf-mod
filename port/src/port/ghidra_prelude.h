@@ -314,6 +314,7 @@ int fix_hole_time(void);   // task-114: repairs an inflated hole 1 time total at
 // task-6 (src/port/golf/overrides.c): FUN_00462020's default skin for a head, with v1.03's bound.
 int head_default_skin(int male, int rec);
 int fix_clothing_palette_on(void);
+void clothing_reset(void);   // golf/clothing_rgb.c: a new game clears the chosen clothing colors
 uint32_t compose_golfer_palette(int slot);
 
 // task-74 (src/port/golf/skills.c): the pro's skill caps and the bad-shot loss switch.

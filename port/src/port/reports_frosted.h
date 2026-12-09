@@ -44,6 +44,8 @@ typedef struct {
 
 typedef struct {
   uint32_t magic, serial;
+  uint32_t clothing_rgb[3];
+  int clothing_picker, clothing_mask;
   int kind;              // RP_*
   char title[64];        // the report's own title (first title-font text)
   int32_t ext[8];        // task-73 pages: kind specific numbers (golf's hover, a nested editor is open, ...)
@@ -54,7 +56,7 @@ typedef struct {
   UiCourseMap map;
 } RpSnap;
 
-enum { RP_A_NONE, RP_A_CLOSE, RP_A_TAB, RP_A_CLICK, RP_A_RCLICK, RP_A_KEY, RP_A_PAIR_STORY };
+enum { RP_A_NONE, RP_A_CLOSE, RP_A_TAB, RP_A_CLICK, RP_A_RCLICK, RP_A_KEY, RP_A_PAIR_STORY, RP_A_CLOTHING };
 typedef struct {
   int kind;   // RP_A_*
   int arg;    // RP_A_TAB: the report; RP_A_CLICK / RP_A_RCLICK: x | y << 16 in golf's page; RP_A_KEY: an SDL key code

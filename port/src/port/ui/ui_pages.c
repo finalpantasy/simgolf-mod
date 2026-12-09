@@ -237,10 +237,105 @@ static void pf_ctl(const char *name, UiRect r) {   // remember a control's centr
 static int g_raw_data;   // visible profile texts that still contain golf's DATA( placeholder (the gallery checks it is 0)
 int ui_pages_raw_data(void) { return g_raw_data; }
 
+// Full RGB clothing picker. Pending choices do not touch the golfer
+// until Apply. Default color returns the golfer to the generated outfit.
+static int g_rgb_part=-1, g_rgb_profile=-1;
+static uint32_t g_rgb_value=0x4080a0;
+static float g_rgb_hue;
+static float g_rgb_sat, g_rgb_bright;
+static double g_rgb_seen;
+static void rgb_sync(void) {
+  float r=((g_rgb_value>>16)&255)/255.f,g=((g_rgb_value>>8)&255)/255.f,b=(g_rgb_value&255)/255.f;
+  float top=fmaxf(r,fmaxf(g,b)),bottom=fminf(r,fminf(g,b)),delta=top-bottom;
+  g_rgb_bright=top;g_rgb_sat=top>0?delta/top:0;
+  if(delta>0) {
+    float h=top==r?(g-b)/delta:top==g?2+(b-r)/delta:4+(r-g)/delta;
+    g_rgb_hue=h/6;if(g_rgb_hue<0)g_rgb_hue+=1;
+  }
+}
+static UiColor rgb_color(uint32_t rgb) { return (UiColor){(rgb>>16)&255,(rgb>>8)&255,rgb&255,255}; }
+static uint32_t hsv_color(float h,float s,float v) {
+  float c=v*s,x=c*(1-fabsf(fmodf(h*6,2)-1)),m=v-c;
+  float r=0,g=0,b=0;
+  int sector=(int)(h*6)%6;
+  if(sector==0)r=c,g=x;else if(sector==1)r=x,g=c;else if(sector==2)g=c,b=x;
+  else if(sector==3)g=x,b=c;else if(sector==4)r=x,b=c;else r=c,b=x;
+  return (uint32_t)lroundf((r+m)*255)<<16|(uint32_t)lroundf((g+m)*255)<<8|(uint32_t)lroundf((b+m)*255);
+}
+static int rgb_picker(UiCtx *c,RpAction *action) {
+  if(g_rgb_part<0)return 0;
+  const UiTokens *t=ui_tokens(c);UiDraw *d=ui_drawer(c);
+  UiRect panel=ui_rect_round(ui_center(ui_screen(c),ui_s(c,570),ui_s(c,610)));
+  scrim_and_panel(c,panel);
+  float x=panel.x+ui_s(c,30),y=panel.y+ui_s(c,22),w=panel.w-ui_s(c,60);
+  const char *titles[]={"Shirt: any color","Pants: any color","Hat: any color"};
+  ui_text_in(c,ui_rect(x,y,w,ui_s(c,36)),UI_TYPE_TITLE,t->text_primary,titles[g_rgb_part],0);
+  y+=ui_s(c,40);
+  ui_text_in(c,ui_rect(x,y,w,ui_s(c,26)),UI_TYPE_CAPTION,t->text_secondary,"16.7 million choices. Saved with the game.",0);
+  y+=ui_s(c,34);
+  UiRect square=ui_rect(x,y,ui_s(c,252),ui_s(c,212));
+  for(int iy=0;iy<32;iy++)for(int ix=0;ix<32;ix++)
+    uid_rrect(d,ui_rect(square.x+square.w*ix/32,square.y+square.h*iy/32,square.w/32+1,square.h/32+1),0,rgb_color(hsv_color(g_rgb_hue,ix/31.f,1-iy/31.f)));
+  uint32_t id=ui_id("pf.rgb.square");ui_hit(c,square,0,id,UI_HIT_BLOCK|UI_HIT_INTERACT);pf_ctl("rgbsquare",square);
+  float px,py;
+  if(ui_is_active(c,id)&&ui_pointer(c,&px,&py)) {
+    g_rgb_sat=fminf(1,fmaxf(0,(px-square.x)/square.w));
+    g_rgb_bright=1-fminf(1,fmaxf(0,(py-square.y)/square.h));
+    g_rgb_value=hsv_color(g_rgb_hue,g_rgb_sat,g_rgb_bright);
+  }
+  float sx=square.x+g_rgb_sat*square.w,sy=square.y+(1-g_rgb_bright)*square.h;
+  uid_rrect_stroke(d,ui_rect(sx-ui_s(c,5),sy-ui_s(c,5),ui_s(c,10),ui_s(c,10)),ui_s(c,5),ui_s(c,2),(UiColor){255,255,255,255});
+  UiRect sw=ui_rect(x+ui_s(c,276),y,w-ui_s(c,276),ui_s(c,124));
+  uid_rrect(d,sw,ui_s(c,12),rgb_color(g_rgb_value));
+  uid_rrect_stroke(d,sw,ui_s(c,12),ui_s(c,1),t->divider);
+  char hex[24];snprintf(hex,sizeof hex,"#%06X",g_rgb_value);
+  ui_text_in(c,ui_rect(sw.x,y+ui_s(c,134),sw.w,ui_s(c,32)),UI_TYPE_NUMBER,t->text_primary,hex,0.5f);
+  ui_text_in(c,ui_rect(sw.x,y+ui_s(c,170),sw.w,ui_s(c,28)),UI_TYPE_CAPTION,t->text_secondary,"Fabric shading stays",0.5f);
+  y+=ui_s(c,226);
+  UiRect hue=ui_rect(x,y,w,ui_s(c,28));
+  for(int i=0;i<96;i++)uid_rrect(d,ui_rect(hue.x+hue.w*i/96,hue.y,hue.w/96+1,hue.h),0,rgb_color(hsv_color(i/96.f,1,1)));
+  id=ui_id("pf.rgb.hue");ui_hit(c,hue,0,id,UI_HIT_BLOCK|UI_HIT_INTERACT);pf_ctl("rgbhue",hue);
+  if(ui_is_active(c,id)&&ui_pointer(c,&px,&py)) {
+    g_rgb_hue=fminf(.99999f,fmaxf(0,(px-hue.x)/hue.w));
+    g_rgb_value=hsv_color(g_rgb_hue,g_rgb_sat,g_rgb_bright);
+  }
+  uid_line(d,hue.x+hue.w*g_rgb_hue,hue.y-2,hue.x+hue.w*g_rgb_hue,hue.y+hue.h+2,ui_s(c,3),(UiColor){255,255,255,255});
+  y+=ui_s(c,42);
+  for(int channel=0;channel<3;channel++) {
+    const char *names[]={"Red","Green","Blue"};char key[24],value[12];
+    snprintf(key,sizeof key,"pf.rgb.c%d",channel);unsigned shift=16-channel*8;
+    int byte=(g_rgb_value>>shift)&255;float v=byte/255.f;snprintf(value,sizeof value,"%d",byte);
+    ui_text_in(c,ui_rect(x,y,ui_s(c,62),ui_s(c,34)),UI_TYPE_LABEL,t->text_primary,names[channel],0);
+    UiRect row=ui_rect(x+ui_s(c,72),y,w-ui_s(c,72),ui_s(c,34));pf_ctl(names[channel],row);
+    if(ui_slider(c,ui_id(key),row,&v,value)) {
+      g_rgb_value=(g_rgb_value&~(255u<<shift))|((unsigned)lroundf(v*255)<<shift);
+      rgb_sync();
+    }
+    y+=ui_s(c,40);
+  }
+  y=panel.y+panel.h-ui_s(c,62);
+  UiRect reset=ui_rect(x,y,ui_s(c,158),ui_s(c,36)),cancel=ui_rect(x+ui_s(c,174),y,ui_s(c,144),ui_s(c,36));
+  UiRect apply=ui_rect(x+w-ui_s(c,164),y,ui_s(c,164),ui_s(c,36));
+  pf_ctl("rgbreset",reset);pf_ctl("rgbcancel",cancel);pf_ctl("rgbapply",apply);
+  int done=0;
+  if(ui_button(c,ui_id("pf.rgb.reset"),reset,"Default color",UI_ICON_NONE,UI_BTN_PILL,0)){
+    *action=(RpAction){RP_A_CLOTHING,g_rgb_part<<24};done=1;
+  }
+  if(ui_button(c,ui_id("pf.rgb.cancel"),cancel,"Cancel",UI_ICON_NONE,UI_BTN_PILL,0))g_rgb_part=-1;
+  if(ui_button(c,ui_id("pf.rgb.apply"),apply,"Apply color",UI_ICON_NONE,UI_BTN_PRIMARY,0)){
+    *action=(RpAction){RP_A_CLOTHING,(int)(g_rgb_value|g_rgb_part<<24|1u<<26)};done=1;
+  }
+  if(done)g_rgb_part=-1;
+  return done;
+}
+
 static int draw_profile(UiCtx *c, const RpSnap *s, SDL_Texture *const *art, RpAction *acts, int max) {
   const UiTokens *t = ui_tokens(c);
   UiDraw *d = ui_drawer(c);
   int na = 0;
+  if(g_rgb_profile!=s->ext[1]||ui_now(c)-g_rgb_seen>500)g_rgb_part=-1;
+  g_rgb_profile=s->ext[1];g_rgb_seen=ui_now(c);
+  int picker_was_open=g_rgb_part>=0;
   Prof p;
   pf_read(s, &p);
   int editing = s->ext[0] != 0;
@@ -249,10 +344,11 @@ static int draw_profile(UiCtx *c, const RpSnap *s, SDL_Texture *const *art, RpAc
   int own_pro = p.pro && s->ext[1] == 0, create = own_pro && s->ext[2] != 0, points = s->ext[3];
   UiRect scr = ui_screen(c);
   float margin = ui_s(c, t->edge_margin);
-  float k = fminf(1.0f, fminf((scr.w - 2 * margin) / ui_s(c, PF_W), (scr.h - 2 * margin) / ui_s(c, PF_H)));
+  float extra=s->clothing_picker?44:0;
+  float k = fminf(1.0f, fminf((scr.w - 2 * margin) / ui_s(c, PF_W), (scr.h - 2 * margin) / ui_s(c, PF_H+extra)));
   if (k < 1.0f) ui_push_scale(c, k);
   float pad = ui_s(c, 28);
-  float W = ui_s(c, PF_W), H = ui_s(c, PF_H);
+  float W = ui_s(c, PF_W), H = ui_s(c, PF_H+extra);
   UiRect scr2 = ui_screen(c);
   UiRect pr = ui_rect_round(ui_center(scr2, W, H));
   scrim_and_panel(c, pr);
@@ -278,7 +374,7 @@ static int draw_profile(UiCtx *c, const RpSnap *s, SDL_Texture *const *art, RpAc
     ui_text_fit(c, ui_rect(sx, in.y + (cb - bf0.line) / 2, in.x + in.w - cb - ui_s(c, 16) - sx, bf0.line), UI_TYPE_BODY, t->text_secondary, sub, 0);
   }
 
-  float top_y = in.y + ui_s(c, 44 + 14), top_h = ui_s(c, PF_TOP);
+  float top_y = in.y + ui_s(c, 44 + 14), top_h = ui_s(c, PF_TOP+extra);
   float gap = ui_s(c, 16);
   float colA = ui_s(c, 332), colB = ui_s(c, 190);
   float colC = in.w - colA - colB - 2 * gap;
@@ -496,6 +592,19 @@ static int draw_profile(UiCtx *c, const RpSnap *s, SDL_Texture *const *art, RpAc
     }
   }
 
+  if(s->clothing_picker&&!editing) {
+    float y=cy+2*ui_s(c,42),gapc=ui_s(c,8),cw=(C.w-2*gapc)/3;
+    const char *labels[]={"Shirt: any color","Pants: any color","Hat: any color"};
+    for(int part=0;part<3;part++) {
+      UiRect r=ui_rect(C.x+part*(cw+gapc),y,cw,ui_s(c,34));
+      char key[20];snprintf(key,sizeof key,"rgb%d",part);pf_ctl(key,r);
+      if(ui_button(c,ui_id(key),r,labels[part],UI_ICON_NONE,UI_BTN_PILL,0)) {
+        g_rgb_part=part;g_rgb_value=(s->clothing_mask&(1<<part))?s->clothing_rgb[part]:0x4080a0;
+        rgb_sync();
+      }
+    }
+  }
+
   // ---- sayings: what the golfer says, in two columns (a click asks golf for new words)
   float sy = top_y + top_h + ui_s(c, 16);
   section_label(c, in.x, sy, in.w, "What this golfer says");
@@ -565,6 +674,10 @@ static int draw_profile(UiCtx *c, const RpSnap *s, SDL_Texture *const *art, RpAc
   ui_text_fit(c, ui_rect(in.x + 2 * lw + ui_s(c, 36), fy, in.w - 2 * lw - dw - bw - ui_s(c, 90), bh), UI_TYPE_CAPTION, t->text_tertiary,
               editing ? "Type the bio, Enter finishes" : create ? "Esc also keeps the changes and goes on" : "Esc keeps the changes and closes", 0);
 
+  if(picker_was_open||g_rgb_part>=0) {
+    na=0;
+    if(g_rgb_part>=0&&max>0)na=rgb_picker(c,&acts[0]);
+  }
   if (k < 1.0f) ui_pop_scale(c);
   return na;
 }
