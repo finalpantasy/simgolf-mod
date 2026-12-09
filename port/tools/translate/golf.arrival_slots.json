@@ -1,0 +1,13 @@
+{
+ "comment": "0.1.43: createGolfer (FUN_00421bc0) took slot (counter mod 152) without checking it was free, so a new arrival overwrote a slow golfer still on the course (OpenSG-listed original bug, description only). fix_arrival_slot (golf/overrides.c) skips busy slots for arrivals (param_1 != 0), pair-wise; pro matches (param_1 == 0) keep the original allocation so their group-of-four alignment (FUN_0040f190 counter & 2) is unchanged. [fixes] arrival_slots=0 restores the original.",
+ "patches": {
+  "FUN_00421bc0": [
+   ["uVar11 = DAT_0059ae7c % 0x98;\n  DAT_0059ae7c = DAT_0059ae7c + 1;", "DAT_0059ae7c = fix_arrival_slot(DAT_0059ae7c,param_1);\n  uVar11 = DAT_0059ae7c % 0x98;\n  DAT_0059ae7c = DAT_0059ae7c + 1;"]
+  ]
+ },
+ "gen_patches": {
+  "FUN_00421bc0": [
+   ["uVar11 = DAT_0059ae7c % 0x98;\n  DAT_0059ae7c = DAT_0059ae7c + 1;", "DAT_0059ae7c = fix_arrival_slot(DAT_0059ae7c,param_1);\n  uVar11 = DAT_0059ae7c % 0x98;\n  DAT_0059ae7c = DAT_0059ae7c + 1;"]
+  ]
+ }
+}

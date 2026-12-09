@@ -9,3 +9,4 @@ golf.original_bugs.json
 golf.golfers_return.json
 golf.course_purchase.json
 golf.clothing.json
+golf.arrival_slots.json

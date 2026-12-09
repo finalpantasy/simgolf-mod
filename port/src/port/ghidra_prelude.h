@@ -233,6 +233,7 @@ extern uint32_t port_trace_pos;
 extern int port_tee_placed;
 // 0.1.39: 1 if (x,y) is hole h's back or forward tee (golf/overrides.c, golf.original_bugs.json).
 int fix_tee_is_hole_tee(unsigned h, int x, int y);
+unsigned fix_arrival_slot(unsigned counter, int param_1);
 // Up to three functions port code wants to count entries of (camera_input.c:
 // the course frame, modal waits, text entry), set at run time. Counters can't
 // be overwritten like the ring, which a busy frame fills many times over.
