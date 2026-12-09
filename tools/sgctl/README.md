@@ -52,6 +52,8 @@ launched are stopped at the end unless `keep=1`. Exit code 1 on failure.
 sgctl run port/tests/sgctl/fixes_0139.sg exe=build/release/golf.exe
 ```
 
+`repeat N [until <ref> <op> <value>]` ... `end` runs the lines between up to N times and stops once the `until` check passes; a line starting with `?` inside may fail without stopping the script.
+
 `expect <ref> <op> <value>` checks:
 
 | ref | example |
@@ -63,7 +65,7 @@ sgctl run port/tests/sgctl/fixes_0139.sg exe=build/release/golf.exe
 | `file:PATH` | `expect file:"Saved Games/x.srf" re ^Type=\w+` (relative to the instance's user folder) |
 | `log` | `expect log contains golfer profile 18 returns` |
 
-Ops: `== != < <= > >= contains`; for `file:` and `log` also `line` (glob per
+Ops: `== != < <= > >= & !& contains` (`&` is "any of these bits set"; `expect state.game_flags & 0x200000`); for `file:` and `log` also `line` (glob per
 line), `re` (regex), `!line`, `!re`, `!contains`, `exists`.
 
 ## MCP
