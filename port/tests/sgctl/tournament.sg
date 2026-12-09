@@ -34,6 +34,34 @@ poke 0x577b30 u8 0
 poke 0x577d38 u8 0
 poke 0x577f40 u8 0
 poke 0x5685f0 i32 10
+# No accomplishment board: mark all 22 awards (0x4c15a0 + i*0x30, golf's tick of the award, FUN_0046e7b0 gives one
+# only while it is 0) as won. Otherwise the pro's first skill upgrade during play ("'Long Driver' skill improves to
+# 20%", a random roll on a tricky shot) or a tournament win opens the board (FUN_0046e810, inside the game tick) and
+# then "Add three skill points to your player", which waits for three arrow clicks and its check mark: `?click
+# 530 400` never answers it, the clock stops and the repeat below runs into the step's time limit. A player just
+# spends the points; the board is the original game's. Seen on 0.1.44 and 0.1.45 alike (about 2 runs in 3).
+poke 0x4c15a0 i32 1
+poke 0x4c15d0 i32 1
+poke 0x4c1600 i32 1
+poke 0x4c1630 i32 1
+poke 0x4c1660 i32 1
+poke 0x4c1690 i32 1
+poke 0x4c16c0 i32 1
+poke 0x4c16f0 i32 1
+poke 0x4c1720 i32 1
+poke 0x4c1750 i32 1
+poke 0x4c1780 i32 1
+poke 0x4c17b0 i32 1
+poke 0x4c17e0 i32 1
+poke 0x4c1810 i32 1
+poke 0x4c1840 i32 1
+poke 0x4c1870 i32 1
+poke 0x4c18a0 i32 1
+poke 0x4c18d0 i32 1
+poke 0x4c1900 i32 1
+poke 0x4c1930 i32 1
+poke 0x4c1960 i32 1
+poke 0x4c1990 i32 1
 call 0x46c970
 expect state.game_flags & 0x200000
 expect count:golfer >= 18
