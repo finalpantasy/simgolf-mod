@@ -8,8 +8,8 @@ This is the tested path from a fresh `git clone` to `dist/release/SimGolf-Remast
 | Input | Why not in git | Where it comes from |
 |---|---|---|
 | `build/gen` (translated C of the game's own code, plus `images/golf.bin` and `jgld.bin`) | derived from the original game; the Ghidra exports it came from no longer exist, so it cannot be regenerated | a private archive: `tools/bootstrap.sh gen <archive.zip or folder>`. Make one from any working checkout with `tools/bootstrap.sh pack-gen <out.zip>`. Never publish it. |
-| `art_local/release-portraits`, `release-characters`, `release-clubhouse` (about 620 MB of approved UI art, release packaging only) | large, generated | `tools/bootstrap.sh art` downloads the newest GitHub release zip (needs `gh`) and extracts them; or pass a release zip path. Not needed for `tools/build_native.sh`. |
-| `art_local/path-styles`, `art_local/weather` | optional local packs | the build skips them when absent |
+| `art_local/release-portraits`, `release-characters`, `release-clubhouse` (about 620 MB of approved UI art) and `art_local/path-styles/pack` (path-style pack, built into the release) | large, generated | `tools/bootstrap.sh art` downloads the newest GitHub release zip (needs `gh`) and extracts them; or pass a release zip path. `tools/build_native.sh` works without them (a dev build then has no path styles). |
+| `art_local/weather` | optional local pack | the build skips it when absent |
 | Toolchain: LLVM 23.1.3 and SDL2 2.32.10 | third-party | `tools/install_native_tools.sh` (needs `gh`) into `$TOOLS_EXT` |
 
 `tests/` is in git (the CMake build compiles `tests/native`, `tests/mods`, `tests/ui` and `tests/release`).

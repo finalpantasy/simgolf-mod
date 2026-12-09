@@ -41,6 +41,7 @@ if [ -f data/approved-clubhouse.json ]; then
   mkdir -p "$A/ui/clubhouse"
   cp -r art_local/release-clubhouse/. "$A/ui/clubhouse/"
 fi
+[ -f "$N/ui/path-styles/index.tsv" ] || { echo "path styles missing from the build: run tools/bootstrap.sh art, delete build/release, rebuild"; exit 3; }
 cp -r mods/. "$A/mods/"
 cp mods/load_order.toml "$A/mods/load_order.toml"
 rm -rf "$A/mods/examples"

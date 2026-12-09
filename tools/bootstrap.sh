@@ -24,6 +24,7 @@ check() {
   for f in release-portraits release-characters; do
     [ -d "art_local/$f" ] || { echo "MISSING art_local/$f (release packaging only): run tools/bootstrap.sh art"; bad=1; }
   done
+  [ -f art_local/path-styles/pack/index.tsv ] || { echo "MISSING art_local/path-styles/pack (the release would lack path styles): run tools/bootstrap.sh art"; bad=1; }
   if [ -f data/approved-clubhouse.json ] && [ ! -f art_local/release-clubhouse/index.tsv ]; then
     echo "MISSING art_local/release-clubhouse (release packaging only): run tools/bootstrap.sh art"; bad=1
   fi
@@ -62,13 +63,15 @@ case "$cmd" in
       zip=$(ls "$d"/*.zip | head -1)
     fi
     t=$(mktemp -d)
-    "$TAR" -xf "$zip" -C "$t" '*/app/ui/portraits/*' '*/app/ui/characters/*' '*/app/ui/clubhouse/*'
+    "$TAR" -xf "$zip" -C "$t" '*/app/ui/portraits/*' '*/app/ui/characters/*' '*/app/ui/clubhouse/*' '*/app/ui/path-styles/*'
     r=$(ls -d "$t"/*/app/ui | head -1)
     mkdir -p art_local
     for f in portraits characters clubhouse; do
       [ -d "$r/$f" ] || { echo "release zip has no app/ui/$f"; exit 2; }
       rm -rf "art_local/release-$f" && cp -r "$r/$f" "art_local/release-$f"
     done
-    rm -rf "$t"; echo "art_local/release-{portraits,characters,clubhouse} ready" ;;
+    [ -f "$r/path-styles/index.tsv" ] || { echo "release zip has no app/ui/path-styles"; exit 2; }
+    mkdir -p art_local/path-styles && rm -rf art_local/path-styles/pack && cp -r "$r/path-styles" art_local/path-styles/pack
+    rm -rf "$t"; echo "art_local/release-{portraits,characters,clubhouse} and art_local/path-styles/pack ready" ;;
   *) sed -n 2,11p "$0"; exit 2 ;;
 esac
