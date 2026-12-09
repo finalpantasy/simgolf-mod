@@ -1,0 +1,24 @@
+# QA scene: the Showcase Resort save with the shipped Frosted Mint UI. Writes course_frosted, closeup,
+# profile and worldmap to ${out}. The game is paused for every picture and only stepped in between.
+launch exe="${exe}" game="${game}" save="${save}" minutes=5
+sleep 3500
+pause
+shot ${out}/course_frosted.png hd=1
+# close-up: the camera on a green and fairway at the closest zoom
+set camera_tile_x=14 camera_tile_y=30
+step frames=45
+sleep 1000
+shot ${out}/closeup.png hd=1
+# golfer profile page (the game's own page loop, profile 0)
+call 0x4385d0 0 0x98 async=1
+step frames=30
+sleep 1500
+shot ${out}/profile.png hd=1
+key Escape
+step frames=20
+# the land / world map
+call 0x4587a0 async=1
+step frames=30
+sleep 1500
+shot ${out}/worldmap.png hd=1
+stop
