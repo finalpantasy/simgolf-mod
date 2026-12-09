@@ -95,6 +95,7 @@
 #include "port/dialogs_frosted.h"
 #include "port/frontend_frosted.h"
 #include "port/reports_frosted.h"
+#include "port/clothing_original.h"
 #include "port/options_frosted.h"
 #include "port/environment.h"
 #include "port/environment_view.h"
@@ -1951,6 +1952,7 @@ SDL_Window *hd_native_start(int w, int h, unsigned flags) {
   hudf_early();     // hide the original HUD on the first course frame too
   fef_early();      // task-106: the front end's layer is there before the first picture
   rpf_early();      // reports sit below their nested dialogs
+  pco_early();      // the Original profile page's clothing colors, same place
   dlgf_early();     // draw order: HUD, front end, reports, dialogs
   g_ready = CreateEventA(NULL, FALSE, FALSE, NULL);
   g_shot_done = CreateEventA(NULL, FALSE, FALSE, NULL);

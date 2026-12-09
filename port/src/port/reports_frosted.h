@@ -76,6 +76,12 @@ typedef struct {
 } RpLayout;
 void ui_reports_layout(RpLayout *out);
 void ui_pages_layout(RpLayout *out);   // the task-73 pages' controls (ui_pages.c)
+// The clothing color picker, shared by the Frosted Mint profile page and the Original-style overlay
+// (clothing_original.c). open: part 0 shirt, 1 pants, 2 hat; has: a color was chosen before.
+void ui_clothing_picker_open(int part, int has, uint32_t rgb);
+int ui_clothing_picker_is_open(void);
+void ui_clothing_picker_close(void);
+int ui_clothing_picker_draw(UiCtx *c, RpAction *action);   // 1 when it wrote an action (it closes itself then)
 // The original page rectangle the panel maps (for tests and the gallery).
 void ui_reports_bounds(const RpSnap *s, float *x0, float *y0, float *x1, float *y1);
 
