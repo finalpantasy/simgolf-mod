@@ -20,6 +20,7 @@
 #include "port/hd_native.h"
 #include "port/dialogs_frosted.h"
 #include "port/reports_frosted.h"
+#include "port/clothing_original.h"
 #include "mods/mods.h"
 #include "port/portrait_game.h"
 #include "port/reports_handoff_policy.h"
@@ -340,6 +341,7 @@ void rp_begin(int kind) {
   if (g_log < 0) g_log = getenv("SIMGOLF_REPORTS_LOG") != NULL;
   g_on = rpf_enabled_kind(kind);
   g_kind = kind;
+  if (kind == RP_PROFILE && !g_on) pco_page(1);   // the Original page gets the clothing color buttons
   g_top_local_close = g_top_close_key = 0;
   g_closing = 0;
   g_inj = 0;
@@ -881,6 +883,7 @@ static void profile_page_keep(void) {
 }
 
 void rp_sub(int open) {
+  if (!g_on && g_kind == RP_PROFILE) pco_nested(open != 0, -1);
   if (!g_on || g_kind != RP_PROFILE) return;
   if (g_log) fprintf(stderr, "reports: profile nested screen %s\n", open ? "open" : "closed");
   if (open) {
@@ -906,6 +909,12 @@ void rp_sub(int open) {
 
 // once per iteration of the bio editor's loop
 void rp_edit(void) {
+  if (!g_on && g_kind == RP_PROFILE) {
+    pco_nested(-1, 1);
+    rp_frame();
+    pco_nested(-1, 0);
+    return;
+  }
   if (!g_on || g_kind != RP_PROFILE) return;
   g_in_edit = 1;
   rp_frame();
@@ -1107,6 +1116,10 @@ void rp_snapshot_ready(void) { if (g_kind == RP_SNAPSHOT) rp_frame_preflush(); }
 void rp_snapshot_end(void) { if (g_kind == RP_SNAPSHOT) rp_done(); }
 
 static void rp_frame_body(int present) {
+  if (!g_on && g_kind == RP_PROFILE) {
+    pco_frame((int16_t)G32(0x582e6e));
+    return;
+  }
   if (!g_on || g_sub) return;
   if (g_kind == RP_PROFILE) {
     g_snap.ext[0] = g_in_edit;   // the bio editor is open
@@ -1347,6 +1360,7 @@ int rp_end(int v) {
 }
 
 void rp_done(void) {
+  if (g_kind == RP_PROFILE && !g_on) pco_page(0);
   int target_on = rp_handoff_is_tab_target(g_pending) && rpf_enabled_kind(g_pending);
   if (rp_handoff_preserve_panel(g_on, g_kind, g_pending, target_on)) {
     if (g_log) fprintf(stderr, "reports: handoff %d -> %d\n", g_kind, g_pending);

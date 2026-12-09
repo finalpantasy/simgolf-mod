@@ -262,7 +262,14 @@ static uint32_t hsv_color(float h,float s,float v) {
   else if(sector==3)g=x,b=c;else if(sector==4)r=x,b=c;else r=c,b=x;
   return (uint32_t)lroundf((r+m)*255)<<16|(uint32_t)lroundf((g+m)*255)<<8|(uint32_t)lroundf((b+m)*255);
 }
-static int rgb_picker(UiCtx *c,RpAction *action) {
+void ui_clothing_picker_open(int part,int has,uint32_t rgb) {
+  g_rgb_part=part;g_rgb_value=has?rgb:0x4080a0;
+  rgb_sync();
+}
+int ui_clothing_picker_is_open(void) { return g_rgb_part>=0; }
+void ui_clothing_picker_close(void) { g_rgb_part=-1; }
+int ui_clothing_picker_draw(UiCtx *c,RpAction *action);
+int ui_clothing_picker_draw(UiCtx *c,RpAction *action) {
   if(g_rgb_part<0)return 0;
   const UiTokens *t=ui_tokens(c);UiDraw *d=ui_drawer(c);
   UiRect panel=ui_rect_round(ui_center(ui_screen(c),ui_s(c,570),ui_s(c,610)));
@@ -599,8 +606,7 @@ static int draw_profile(UiCtx *c, const RpSnap *s, SDL_Texture *const *art, RpAc
       UiRect r=ui_rect(C.x+part*(cw+gapc),y,cw,ui_s(c,34));
       char key[20];snprintf(key,sizeof key,"rgb%d",part);pf_ctl(key,r);
       if(ui_button(c,ui_id(key),r,labels[part],UI_ICON_NONE,UI_BTN_PILL,0)) {
-        g_rgb_part=part;g_rgb_value=(s->clothing_mask&(1<<part))?s->clothing_rgb[part]:0x4080a0;
-        rgb_sync();
+        ui_clothing_picker_open(part,(s->clothing_mask&(1<<part))!=0,s->clothing_rgb[part]);
       }
     }
   }
@@ -676,7 +682,7 @@ static int draw_profile(UiCtx *c, const RpSnap *s, SDL_Texture *const *art, RpAc
 
   if(picker_was_open||g_rgb_part>=0) {
     na=0;
-    if(g_rgb_part>=0&&max>0)na=rgb_picker(c,&acts[0]);
+    if(g_rgb_part>=0&&max>0)na=ui_clothing_picker_draw(c,&acts[0]);
   }
   if (k < 1.0f) ui_pop_scale(c);
   return na;

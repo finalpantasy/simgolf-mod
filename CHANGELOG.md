@@ -1,3 +1,7 @@
+## Unreleased
+
+- The Original-style golfer profile page now has the clothing color picker too: a "Clothes: any color" row of Shirt, Pants and Hat buttons under the bio, in gold with a swatch of the chosen color, opening the same picker in the page's cream and navy colors. Choices share the same save file as the Frosted Mint page.
+
 ## 0.1.43 - 2026-12-08
 
 Golfer clothing colors, a fix for vanishing golfers, and faster new courses.
