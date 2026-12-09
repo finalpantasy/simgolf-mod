@@ -28,3 +28,5 @@ map then shows **No saved course**. Switching is offered in the Frosted Mint
 world map on the Windows build. The original-skin map has no switch control,
 and in-game property rerolls are disabled to keep site indices stable. The
 browser build keeps its existing controls.
+
+Courses can also be shared as one file: see [Sharing courses](SHARING_COURSES.md).

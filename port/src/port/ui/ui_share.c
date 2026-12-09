@@ -115,7 +115,7 @@ static void kv(UiCtx *c, float x, float *y, float w, const char *k, const char *
   const UiTokens *t = ui_tokens(c);
   ui_text_in(c, ui_rect(x, *y, S(130), S(24)), UI_TYPE_CAPTION, t->text_secondary, k, 0);
   ui_text_fit(c, ui_rect(x + S(130), *y, w - S(130), S(24)), UI_TYPE_LABEL, t->text_primary, v, 0);
-  *y += S(26);
+  *y += S(24);
 }
 
 static void picture(UiCtx *c, UiRect r, SDL_Texture *tex, const char *empty) {
@@ -230,7 +230,8 @@ static void draw_import(UiCtx *c, ShareUi *s, UiRect in) {
     para(c, rx, in.y, rw, UI_TYPE_BODY, t->text_secondary, "Pick a course on the left to see it.", 2);
     return;
   }
-  UiRect pic = ui_rect(rx, in.y, rw, floorf(rw / 2));
+  float pw = fminf(rw, S(480));
+  UiRect pic = ui_rect(rx, in.y, pw, floorf(pw / 2));
   picture(c, pic, it->thumb, "No picture");
   float y = pic.y + pic.h + S(14);
   ui_text_fit(c, ui_rect(rx, y, rw, S(34)), UI_TYPE_HEADING, t->text_primary, it->ok ? it->title : "Cannot be imported", 0);
@@ -253,14 +254,12 @@ static void draw_import(UiCtx *c, ShareUi *s, UiRect in) {
   kv(c, rx, &y, rw, "Package", v);
   y += S(4);
   if (it->warn) y += para(c, rx, y, rw, UI_TYPE_CAPTION, t->danger, "Made with another game version. It should open, but check it before you rely on it.", 2) + S(4);
-  if (it->imported_as[0]) {
+  if (it->imported_as[0] && !s->status[0]) {
     snprintf(v, sizeof v, "Already imported as \"%s\". Importing again makes a second copy.", it->imported_as);
     y += para(c, rx, y, rw, UI_TYPE_CAPTION, t->text_secondary, v, 2) + S(4);
   }
-  UiRect ib = ui_rect(rx, in.y + in.h - bh - S(34) - (s->status[0] ? S(0) : 0), S(220), bh);
-  float stat_y = y;
-  if (s->status[0]) para(c, rx, stat_y, rw, UI_TYPE_CAPTION, s->status_err ? t->danger : t->accent_soft_text, s->status, 3);
-  ib = ui_rect(rx, in.y + in.h - bh, S(220), bh);
+  if (s->status[0]) para(c, rx, y, rw, UI_TYPE_BODY, s->status_err ? t->danger : t->accent_soft_text, s->status, 3);
+  UiRect ib = ui_rect(rx, in.y + in.h - bh, S(220), bh);
   s->log_import = ib;
   if (ui_button(c, ui_id("share.import"), ib, s->busy ? "Working..." : "Import", UI_ICON_DOWN, UI_BTN_PRIMARY, s->busy ? UI_DISABLED : 0)) s->req_import = 1;
   ui_text_in(c, ui_rect(ib.x + ib.w + S(14), ib.y, rw - ib.w - S(14), ib.h), UI_TYPE_CAPTION, t->text_secondary, "Adds a save. It never replaces one.", 0);

@@ -231,7 +231,7 @@ pub fn copy_save(src: &Path, dir: &Path) -> Result<(), String> {
         return Ok(());
     }
     fs::copy(src, &dst).map_err(|e| format!("copy save: {e}"))?;
-    for suf in [".mods.toml", ".camera-tiles", ".course-lights", ".path-styles", ".living-club.json", ".clothing.txt"] {
+    for suf in [".mods.toml", ".camera-tiles", ".course-lights", ".path-styles", ".living-club.json", ".clothing.txt", ".shared.json"] {
         let c = PathBuf::from(format!("{}{suf}", src.display()));
         let d = PathBuf::from(format!("{}{suf}", dst.display()));
         if c.exists() {

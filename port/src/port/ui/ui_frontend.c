@@ -234,6 +234,9 @@ static int draw_title(Scene *s, const FeSnap *snap, SDL_Texture *const *art, FeA
   UiRect q = R(s, gx + gw - 118, fy, 118, 40);
   g_layout.btn[5] = q;
   if (ui_button(c, ui_id("fe.quit"), q, "Quit", UI_ICON_DOOR, UI_BTN_PILL, 0)) push_act(acts, max, &n, FE_A_TITLE, 5);
+  UiRect sh = R(s, gx + gw - 118 - 12 - 150 - 12 - 110 - 12 - 140 - 12 - 110, fy, 110, 40);   // course sharing: import a shared course
+  g_layout.share_btn = sh;
+  if (ui_button(c, ui_id("fe.share"), sh, "Share", UI_ICON_UP, UI_BTN_PILL, 0)) push_act(acts, max, &n, FE_A_SHARE, 0);
   UiRect ub = R(s, gx + gw - 118 - 12 - 150 - 12 - 110 - 12 - 140, fy, 140, 40);   // task-80: Updates (a dot after an update until it is opened)
   g_layout.upd_btn = ub;
   if (snap->upd) {

@@ -18,6 +18,7 @@
 #include "port/hd_native.h"
 #include "port/host.h"
 #include "port/mods_frosted.h"
+#include "port/share_frosted.h"
 #include "port/options_frosted.h"
 #include "port/runtime.h"
 #include "port/update_check.h"
@@ -352,6 +353,7 @@ static void draw(const HdUiFrame *f, void *user) {
   }
       for (int i = 0; i < 8; i++) PUT(L->btn[i], "btn%d", i);
       PUT(L->back, "back");
+      PUT(L->share_btn, "share");
       PUT(L->upd_btn, "upd");   // task-80
       PUT(L->upd_now, "updnow");
       PUT(L->upd_later, "updlater");
@@ -366,8 +368,9 @@ static void draw(const HdUiFrame *f, void *user) {
   }
   free(s);
   for (int i = 0; i < n; i++)   // the Options, Mods and Updates pills are the presenter's own: tell the original nothing
-    if (acts[i].kind == FE_A_OPTIONS || acts[i].kind == FE_A_MODS || acts[i].kind == FE_A_UPDATES) {
+    if (acts[i].kind == FE_A_OPTIONS || acts[i].kind == FE_A_MODS || acts[i].kind == FE_A_UPDATES || acts[i].kind == FE_A_SHARE) {
       if (acts[i].kind == FE_A_MODS) modsp_open();
+      else if (acts[i].kind == FE_A_SHARE) sharep_open(1);
       else if (acts[i].kind == FE_A_OPTIONS) opt_open();
       else if (acts[i].arg == 0) {   // the panel was opened: this build's news is seen
         g_upd.show_dot = 0;
