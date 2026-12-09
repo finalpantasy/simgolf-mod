@@ -458,6 +458,7 @@ typedef struct {
   int note3_size;
   LampFrame lamps;
   double off_x, off_y, off_t0, off_dur, prev_dx, prev_dy;
+  int live_drag;   // camera.glide off: drags follow the pointer at the display rate
   double last_arrival, interval;   // course frames: arrival time, interval (running mean)
   // smooth zoom (task-56). zsnap: the course picture (terrain, sprites, ball; not golf's UI) as it
   // was on screen when the zoom glide started, at rest size, with the zoom and camera it was drawn at.
@@ -626,6 +627,9 @@ static int recover_device(Rt *t,int replace) {
 
 // Where course[cur] is now, relative to its place (canvas pixels).
 static void slide_offset(const Rt *t, double now, double *x, double *y) {
+  // Glide off: a drag the game has not drawn yet moves the shown frame by exactly
+  // what the pointer moved, no trailing slide (see hd_ui_live_offset).
+  if (t->live_drag && hd_ui_live_offset(&t->cam, x, y)) return;
   double a = t->off_dur > 0 ? (now - t->off_t0) / t->off_dur : 1;
   a = a < 0 ? 0 : a > 1 ? 1 : a;
   *x = t->off_x * (1 - a);
@@ -676,7 +680,14 @@ static void upload(Rt *t, double now) {
   if (!t->environment.enabled) { memset(&t->surface, 0, sizeof t->surface);memset(&t->rainbow,0,sizeof t->rainbow); t->surface_time = 0; }
   hdball_ingest(&t->ball, &t->cam, layered, now);   // task-41: the round ball's positions
   double cx, cy;
-  slide_offset(t, now, &cx, &cy);
+  // where the picture on screen is now: measured against the camera it was drawn with
+  {
+    HdUiCamera drawn = t->cam;
+    t->cam = before;
+    t->live_drag = g_cfg.fix_drag_scroll && !g_cfg.camera_glide && g_cfg.smooth;
+    slide_offset(t, now, &cx, &cy);
+    t->cam = drawn;
+  }
   if (layered) {
     if (t->last_arrival > 0) {
       double iv = now - t->last_arrival;
@@ -696,7 +707,9 @@ static void upload(Rt *t, double now) {
   int nearby = abs(mx) <= 4 && abs(my) <= 4;
   if (manual && !nearby)
     nearby = fabs(cx - dx) < FRAME_W && fabs(cy - dy) < FRAME_H;
-  int slide = g_cfg.smooth && layered && was_layered && t->cam.zoom == before.zoom && t->cam.rot == before.rot &&
+  // Glide off: a drag shows at the pointer already (live offset), nothing to slide.
+  int direct = manual && t->live_drag;
+  int slide = !direct && g_cfg.smooth && layered && was_layered && t->cam.zoom == before.zoom && t->cam.rot == before.rot &&
               (mx || my || mo) && nearby;
   if (slide) {
     t->cur ^= 1;   // the course on screen becomes the one sliding out
@@ -711,7 +724,7 @@ static void upload(Rt *t, double now) {
     t->off_dur = t->interval > 0 ? t->interval : 87;
     if (!manual || g_cfg.camera_glide) t->off_dur *= 1.2;
   } else if (layered && was_layered && g_cfg.smooth && t->cam.zoom == before.zoom && t->cam.rot == before.rot &&
-             !mx && !my && !mo) {
+             !direct && !mx && !my && !mo) {
     // same camera: the new picture takes the old one's place mid-slide
     double left = t->off_dur - (now - t->off_t0);
     t->off_x = cx;
