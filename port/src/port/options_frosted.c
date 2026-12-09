@@ -24,6 +24,7 @@
 #include "port/hd_native.h"
 #include "port/host.h"
 #include "port/mods_frosted.h"
+#include "port/share_frosted.h"
 #include "port/runtime.h"
 #include "port/ui/ui_kit.h"
 
@@ -662,6 +663,11 @@ static void draw_page(UiCtx *c, int w, int h, double now) {
       modsp_open();
       do_close = 1;
     }
+    UiRect sb = ui_rect(mb.x - ui_s(c, 14) - ui_s(c, 150), in.y, ui_s(c, 150), hh);   // course sharing
+    if (ui_button(c, ui_id("opt.share"), sb, "Share", UI_ICON_UP, UI_BTN_PILL, 0)) {
+      sharep_open(g_in_course ? 0 : 1);
+      do_close = 1;
+    }
   }
 
   // tabs
@@ -928,7 +934,8 @@ static void draw(const HdUiFrame *f, void *user) {
   }
   int note = now < g_note_until;
   int mods_open = modsp_is_open();
-  if (!g_open && !note && !mods_open) {
+  int share_open = sharep_is_open();
+  if (!g_open && !note && !mods_open && !share_open) {
     if (g_ui) ui_skip_frame(g_ui);
     return;
   }
@@ -959,7 +966,8 @@ static void draw(const HdUiFrame *f, void *user) {
         if (k_pages[p].rows[i].type != OT_HEAD) row_value(&k_pages[p].rows[i], g_initial[p][i], sizeof g_initial[p][i]);
   }
   ui_begin(g_ui, f->target, w, h, page_scale(w, h), f->target, now);
-  if (mods_open) modsp_draw(g_ui, r, w, h, now, g_in_course);
+  if (share_open) sharep_draw(g_ui, r, w, h, now, g_in_course);
+  else if (mods_open) modsp_draw(g_ui, r, w, h, now, g_in_course);
   else if (g_open) draw_page(g_ui, w, h, now);
   if (note) draw_note(g_ui, now);
   ui_end(g_ui);
@@ -1007,8 +1015,19 @@ static int input(SDL_Event *e, int course, void *user) {
     SDL_Keycode k = e->key.keysym.sym;
     int down = e->type == SDL_KEYDOWN;
     if (!down) return 0;   // releases go on: a key held when the page opened must not stay down
+    if (sharep_is_open()) {   // course sharing: the Share page takes every key press while it is up
+      sharep_key(e);
+      return 1;
+    }
     if (modsp_is_open()) {   // task-22: the Mods screen takes every key press while it is up
       modsp_key(e);
+      return 1;
+    }
+    if (km_event_is(e, "share_page")) {
+      if (!e->key.repeat) {
+        g_close_req = 1;
+        sharep_open(g_in_course ? 0 : 1);
+      }
       return 1;
     }
     if (km_event_is(e, "mods_page")) {
@@ -1049,7 +1068,7 @@ static int input(SDL_Event *e, int course, void *user) {
     else if (k == SDLK_END) g_scroll_req = 2000;
     return 1;   // the page takes every key press while it is open
   }
-  if ((!g_open && !modsp_is_open()) || !g_ui) return 0;
+  if ((!g_open && !modsp_is_open() && !sharep_is_open()) || !g_ui) return 0;
   UiEvent u = {0};
   int cx = 0, cy = 0;
   switch (e->type) {
@@ -1105,7 +1124,8 @@ void opt_game_frame(void) {
     labelled = 1;
     memcpy((void *)(uintptr_t)0x4c7c6f, "Options...      ", 16);
   }
-  int open = g_open || modsp_is_open();
+  sharep_game_frame();
+  int open = g_open || modsp_is_open() || sharep_is_open();
   if (open && !g_paused_by_us) {
     if (!(G32(FLAGS) & 4)) {
       G32(FLAGS) |= 4;

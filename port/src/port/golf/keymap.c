@@ -115,6 +115,7 @@ static const Act k_act[] = {
     A("textures_cycle", "Switch Textures (HD, Pixel HD, Original)", "This mod", K_OPT, 0, "F11", NONE, SAME),
     A("opt_page", "Open the Options page", "This mod", K_OPT, 0, "F12", NONE, SAME),
     A("mods_page", "Open the Mods screen", "This mod", K_OPT, 0, "Shift+F12", NONE, SAME),
+    A("share_page", "Share or import courses", "This mod", K_OPT, 0, "Shift+F11", NONE, SAME),
 };
 #define NACT ((int)(sizeof k_act / sizeof k_act[0]))
 

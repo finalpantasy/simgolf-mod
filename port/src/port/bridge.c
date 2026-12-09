@@ -50,6 +50,9 @@ int dlg_game_active(void);
 int rp_game_active(void);
 int opt_is_open(void);
 int modsp_is_open(void);
+int sharep_is_open(void);
+void sharep_open(int tab);
+int sharep_export_now(const char *name, const char *designer);
 int hud_on(void);             // ghidra_prelude.h: the new HUD replaces the old one this frame
 int hd_native_shot(const char *name);   // hd_native.c (task-3): the presented picture, 0 when off
 void hd_native_pump_events(void);  // threaded presenter owns native message dispatch
@@ -665,7 +668,7 @@ static void state_fields(Buf *b) {
   // still reach the old controls, hud_game.c).
   bprintf(b, ",\"canvas_w\":%d,\"canvas_h\":%d,\"ui_dy\":%d,\"hud\":%s,\"map_w\":%d,\"map_h\":%d", SCREEN_W, SCREEN_H, SCREEN_H - 600,
           hud_on() ? "true" : "false", g_map_w, g_map_h);
-  bprintf(b, ",\"modal\":%s", (dlg_game_active() || rp_game_active() || opt_is_open() || modsp_is_open()) ? "true" : "false");
+  bprintf(b, ",\"modal\":%s", (dlg_game_active() || rp_game_active() || opt_is_open() || modsp_is_open() || sharep_is_open()) ? "true" : "false");
 }
 
 int harness_write_bmp(const char *path);   // harness.c
@@ -823,7 +826,14 @@ extern void course_switch_before_purchase(int site);
 static uint32_t H_course_switch_on(ICALL_PARAMS) { (void)a0; return (uint32_t)course_switch_on(); }
 static uint32_t H_course_switch_prepare_purchase(ICALL_PARAMS) { (void)a0; return (uint32_t)course_switch_prepare_purchase(); }
 static uint32_t H_course_switch_before_purchase(ICALL_PARAMS) { course_switch_before_purchase((int)a0); return 0; }
+static uint32_t H_share_open_export(ICALL_PARAMS) { (void)a0; sharep_open(0); return 1; }
+static uint32_t H_share_open_import(ICALL_PARAMS) { (void)a0; sharep_open(1); return 1; }
+// Exports the running course now (name: the course's own, designer: SIMGOLF_SHARE_DESIGNER); 1 on success.
+static uint32_t H_share_export_now(ICALL_PARAMS) { (void)a0; const char *who = getenv("SIMGOLF_SHARE_DESIGNER"); return (uint32_t)sharep_export_now("", who ? who : ""); }
 static const struct { const char *name; IcallFn fn; } g_hooks[] = {
+  {"share_open_export", H_share_open_export},
+  {"share_open_import", H_share_open_import},
+  {"share_export_now", H_share_export_now},
   {"course_switch_on", H_course_switch_on},
   {"course_switch_prepare_purchase", H_course_switch_prepare_purchase},
   {"course_switch_before_purchase", H_course_switch_before_purchase},
