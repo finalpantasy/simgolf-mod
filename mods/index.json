@@ -23,7 +23,7 @@
       "sha256": "38c974180743f590ddc1ec213d0c20c2004d2120716133e7bb77c8dd99e6c413",
       "size": 621,
       "min_game_version": "0.1.43",
-      "screenshot_url": ""
+      "screenshot_url": "https://raw.githubusercontent.com/finalpantasy/simgolf-mod/main/mods/index-screenshots/evening_light.png"
     },
     {
       "id": "grumpy_golfers",
@@ -35,7 +35,7 @@
       "sha256": "bf8200db72fa7c8eed75535eb3ae1382ac04ead299eba0114fa33850e37598a8",
       "size": 1936,
       "min_game_version": "0.1.43",
-      "screenshot_url": ""
+      "screenshot_url": "https://raw.githubusercontent.com/finalpantasy/simgolf-mod/main/mods/index-screenshots/grumpy_golfers.png"
     },
     {
       "id": "hard_times",
@@ -47,7 +47,7 @@
       "sha256": "b722ecff2f38008faf305efae55e4a641df5304ecf15e278c3d96a9c91a9306a",
       "size": 1682,
       "min_game_version": "0.1.43",
-      "screenshot_url": ""
+      "screenshot_url": "https://raw.githubusercontent.com/finalpantasy/simgolf-mod/main/mods/index-screenshots/hard_times.png"
     }
   ]
 }

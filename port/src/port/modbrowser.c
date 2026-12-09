@@ -320,8 +320,12 @@ int mb_poll(ModBrowse *b, SDL_Renderer *r, double now) {
     free(d);
     if (i >= 0 && i < MODREPO_MAX_MODS) b->shot_state[i] = got ? 2 : 3;
   }
-  if (b->state == MB_READY && b->selected >= 0 && b->selected < b->idx.n && !g_sh.running && !g_sh.done) {
-    int i = b->selected;
+  if (b->state == MB_READY && b->idx.n > 0 && !g_sh.running && !g_sh.done) {
+    // the selected entry first, then the rest in list order, one picture at a time
+    int i = (b->selected >= 0 && b->selected < b->idx.n && !b->shot_state[b->selected]) ? b->selected : -1;
+    for (int k = 0; i < 0 && k < b->idx.n; k++)
+      if (!b->shot_state[k]) i = k;
+    if (i < 0) return changed;
     if (!b->shot_state[i] && b->idx.mods[i].screenshot[0]) {
       b->shot_state[i] = 1;
       g_sh.idx = i;
