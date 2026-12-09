@@ -19,7 +19,8 @@ sgctl set money=250000
 sgctl ban 18                        # profile 18 quits for good
 sgctl month                         # jump to the next month change and run it
 sgctl save mytest
-sgctl shot                          # PNG of the current frame
+sgctl shot                          # PNG of the current 800x600 frame
+sgctl shot hd=1                     # what the HD presenter shows (Frosted Mint screens); pause first
 sgctl stop
 ```
 

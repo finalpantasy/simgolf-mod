@@ -59,7 +59,7 @@ pub const SPECS: &[Spec] = &[
     Spec { name: "hooks", usage: "hooks", about: "Named mod-side functions that `call` accepts instead of an address." },
     Spec { name: "find", usage: "find <value> [type=i32] [in=addr,addr]", about: "Scan memory for a value; in= narrows an earlier result." },
     Spec { name: "bridge", usage: "bridge <cmd> [key=value ...]", about: "Send any bridge command (docs/BRIDGE.md) and show the raw reply." },
-    Spec { name: "shot", usage: "shot [path.png] [fresh=2]", about: "Screenshot of the game's frame as PNG." },
+    Spec { name: "shot", usage: "shot [path.png] [fresh=2] [hd=1]", about: "Screenshot of the game's 800x600 frame as PNG; hd=1 takes what the HD presenter shows (Frosted Mint screens), pause first." },
     Spec { name: "log", usage: "log [n=40] [grep=text]", about: "The end of the instance's golf.log." },
     Spec { name: "snapshot", usage: "snapshot <file.json>", about: "Write summary state plus every in-use golfer, hole, member and staff record to a file." },
     Spec { name: "diff", usage: "diff <a.json> [b.json|live]", about: "Field-by-field changes between two snapshots (or a snapshot and the live game)." },
@@ -906,10 +906,16 @@ impl Ctx {
         };
         let bmp = dir.join("_shot.bmp");
         let fresh = a.num("fresh").unwrap_or(2.0);
-        self.b()?.request_t("screenshot", json!({"path": bmp, "fresh": fresh}), Duration::from_secs(20))?;
+        // hd=1: the picture the sharp presenter shows (Frosted Mint screens and the HD course), not the 800x600 game frame.
+        let hd = a.flag("hd");
+        let reply = if hd {
+            self.b()?.request_t("hdshot", json!({"path": bmp}), Duration::from_secs(30))?
+        } else {
+            self.b()?.request_t("screenshot", json!({"path": bmp, "fresh": fresh}), Duration::from_secs(20))?
+        };
         let (w, h) = crate::png_out::bmp_to_png(&bmp, &png)?;
         let _ = fs::remove_file(&bmp);
-        Ok(json!({"png": png, "width": w, "height": h}))
+        Ok(json!({"png": png, "width": w, "height": h, "hd": hd && reply["hd"] == json!(true)}))
     }
 }
 

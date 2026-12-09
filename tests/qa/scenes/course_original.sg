@@ -1,0 +1,6 @@
+# QA scene: the Showcase Resort save with the original HUD and dialogs. Writes ${out}/course_original.png.
+launch exe="${exe}" game="${game}" save="${save}" minutes=4 mods="[ui]\nfrontend=original\nhud=original\ngolfers=original\ndialogs=original\nreports=original\npaths=original\naim=original\nball=original\nfont=original\nlogo=original\nloading=original\n"
+sleep 3500
+pause
+shot ${out}/course_original.png hd=1
+stop

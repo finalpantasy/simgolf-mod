@@ -1,0 +1,6 @@
+# QA scene: the Frosted Mint start menu (the shipped default mods). Writes ${out}/title_frosted.png.
+#   sgctl run tests/qa/scenes/title_frosted.sg exe=... game=... out=DIR
+launch exe="${exe}" game="${game}" minutes=4
+sleep 9000
+shot ${out}/title_frosted.png hd=1
+stop
