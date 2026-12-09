@@ -15,7 +15,7 @@ static HANDLE g_target;
 static const char *g_path;
 static unsigned g_ms[PS_MAX / 32];
 static DWORD g_eip[PS_MAX / 32];
-static DWORD g_stk[PS_MAX / 32][12];   // first twelve exe-range words found on the stack (callers, innermost first)
+static DWORD g_stk[PS_MAX / 32][32];   // first 32 exe-range words found on the stack (callers, innermost first)
 static DWORD g_lo, g_hi;
 
 static DWORD WINAPI sampler_main(LPVOID unused) {
@@ -46,7 +46,7 @@ static DWORD WINAPI sampler_main(LPVOID unused) {
         const DWORD *sp = (const DWORD *)(uintptr_t)c.Esp;
         memset(g_stk[n], 0, sizeof g_stk[n]);
         {
-          DWORD buf[2048];
+          DWORD buf[4096];
           SIZE_T got = 0;
           // Read page by page: ReadProcessMemory fails cleanly past the stack top (no exception).
           DWORD addr = (DWORD)(uintptr_t)sp, end = addr + sizeof buf;
@@ -58,7 +58,7 @@ static DWORD WINAPI sampler_main(LPVOID unused) {
             got += r;
             addr += chunk;
           }
-          for (SIZE_T i = 0; i < got / 4 && k < 12; i++) {
+          for (SIZE_T i = 0; i < got / 4 && k < 32; i++) {
             DWORD v = buf[i];
             if (v >= g_lo && v < g_hi) g_stk[n][k++] = v;
           }
@@ -81,7 +81,7 @@ static DWORD WINAPI sampler_main(LPVOID unused) {
     if (GetTickCount() - last_flush > 1000) {
       for (; flushed < n; flushed++) {
         fprintf(f, "%u %08lx", g_ms[flushed], (unsigned long)g_eip[flushed]);
-        for (int j = 0; j < 12; j++) fprintf(f, " %08lx", (unsigned long)g_stk[flushed][j]);
+        for (int j = 0; j < 32; j++) fprintf(f, " %08lx", (unsigned long)g_stk[flushed][j]);
         fputc(10, f);
       }
       fflush(f);
@@ -96,4 +96,25 @@ void port_prof_start(void) {
   if (!DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_target, 0, FALSE, DUPLICATE_SAME_ACCESS)) return;
   HANDLE h = CreateThread(NULL, 0, sampler_main, NULL, 0, NULL);
   if (h) CloseHandle(h);
+}
+
+// SIMGOLF_COURSE_TRACE: wall and game-thread CPU milliseconds from "course-build" to the first game tick.
+static double g_i_wall0, g_i_cpu0;
+static int g_i_on;
+static double thread_cpu_ms(void) {
+  FILETIME c, e, k, u;
+  GetThreadTimes(GetCurrentThread(), &c, &e, &k, &u);
+  return (double)((((ULONGLONG)k.dwHighDateTime << 32) | k.dwLowDateTime) + (((ULONGLONG)u.dwHighDateTime << 32) | u.dwLowDateTime)) / 10000.0;
+}
+void port_instr_start(void) {
+  if (!getenv("SIMGOLF_COURSE_TRACE")) return;
+  g_i_wall0 = host_now_ms();
+  g_i_cpu0 = thread_cpu_ms();
+  g_i_on = 1;
+}
+void port_instr_poll(void) {
+  if (g_i_on && *(volatile unsigned *)(uintptr_t)0x834170 > 0) {
+    g_i_on = 0;
+    fprintf(stderr, "course-ready wall %.1f cpu %.1f\n", host_now_ms() - g_i_wall0, thread_cpu_ms() - g_i_cpu0);
+  }
 }

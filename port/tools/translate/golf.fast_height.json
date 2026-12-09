@@ -1,0 +1,11 @@
+{
+ "comment": "New-course speed: FUN_0042f4b0 (the min and max of a tile's four corner heights) reads the corners through port_course_height, like FUN_0040bfe0 already does, so a rebuild reuses each corner height instead of recomputing the terrain noise. Outside a course creation port_course_height calls FUN_0040c170 itself.",
+ "gen_patches": {
+  "FUN_0042f4b0": [
+   ["  uVar1 = FUN_0040c170(param_1,param_2);\n  *param_4 = uVar1;", "  uVar1 = port_course_height(param_1,param_2);\n  *param_4 = uVar1;"],
+   ["  uVar1 = FUN_0040c170(param_1 + 1,param_2);\n  if ((int)*param_3 < (int)uVar1) {", "  uVar1 = port_course_height(param_1 + 1,param_2);\n  if ((int)*param_3 < (int)uVar1) {"],
+   ["  uVar1 = FUN_0040c170(param_1 + 1,param_2 + -1);", "  uVar1 = port_course_height(param_1 + 1,param_2 + -1);"],
+   ["  uVar1 = FUN_0040c170(param_1,param_2 + -1);", "  uVar1 = port_course_height(param_1,param_2 + -1);"]
+  ]
+ }
+}
