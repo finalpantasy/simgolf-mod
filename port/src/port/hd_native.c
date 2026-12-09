@@ -1874,6 +1874,8 @@ void hd_native_prepare(int *w, int *h, unsigned *flags) {
     // Handheld screens (Steam Deck 1280x800, 800 lines or fewer): 1.25, so the 800x600 game's text stays
     // readable on a 7 inch panel (1.0 there is a 12 px label); "deck" asks for that on any screen.
     int handheld = s == -2 || (s == 0 && out_h <= 840);
+    // A 600 line window cannot hold the 1.25 canvas (it is fitted back to 1.0), so it keeps the normal UI scale.
+    if (handheld && out_h / 1.25 < 600) handheld = 0;
     ui_layout_set_handheld(handheld);
     if (s == 0 || s == -2) s = fmax(1.0, floor(out_h / 720.0 * 4 + 1e-9) / 4);   // auto
     if (handheld && s < 1.25) s = 1.25;
