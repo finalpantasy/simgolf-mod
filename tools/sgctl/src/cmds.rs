@@ -524,7 +524,6 @@ impl Ctx {
             let pins = self.yellow_pins()?;
             let (px, py) = *pins.first().ok_or("no affordable property on the site screen")?;
             self.click(px - 137, py + 8)?;
-            std::thread::sleep(Duration::from_millis(3000));
         }
         let s = self.wait_course(60)?;
         let ready = READY_MS.load(std::sync::atomic::Ordering::Relaxed);

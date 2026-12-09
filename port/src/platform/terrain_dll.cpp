@@ -357,7 +357,7 @@ void faceNormal(TerrainTri &tri) {  // FUN_10011d60
 // normalised sum of the face normals of every triangle touching that lattice
 // point, in this tile and in the (up to three) neighbours that share it.
 // Vertices are duplicated per tile, so a cliff edge still averages across.
-void calcTileNormals(Tile *t) {
+void calcTileNormalsRef(Tile *t) {
   if (!t->normalsDirty) return;
   for (int sz = 0; sz < 3; sz++)
     for (int sx = 0; sx < 3; sx++) {
@@ -384,6 +384,72 @@ void calcTileNormals(Tile *t) {
             }
             if (!touches) continue;
             faceNormal(tri);
+            for (int c = 0; c < 3; c++) sum[c] += tri.faceNormal[c];
+          }
+        }
+      float l = sqrtf(sum[0] * sum[0] + sum[1] * sum[1] + sum[2] * sum[2]);
+      float *n = g_nrm[vidx(t, sx, sz)];
+      for (int c = 0; c < 3; c++) n[c] = sum[c] / l;
+    }
+  t->normalsDirty = 0;
+}
+
+// Same sums, in the same order, as calcTileNormalsRef; the work is done once per
+// triangle instead of once per lattice point it could touch: the lattice
+// coordinates of its corners are worked out once, and a face normal is computed
+// the first time a point needs it (it only depends on g_pos, which does not
+// change here, so every later recomputation gave the same bits).
+void calcTileNormals(Tile *t) {
+  if (!t->normalsDirty) return;
+  struct NTri { int px[3], pz[3]; };
+  struct NTile { Tile *t; NTri tri[8]; uint8_t fresh[8]; };
+  NTile nt[3][3];
+  for (int dy = -1; dy <= 1; dy++)
+    for (int dx = -1; dx <= 1; dx++) {
+      NTile &w = nt[dy + 1][dx + 1];
+      w.t = tileAt(t->x + dx, t->y + dy);
+      if (!w.t) continue;
+      if (w.t->triCount < 0 || w.t->triCount > 8) { calcTileNormalsRef(t); return; }
+      for (int i = 0; i < w.t->triCount; i++) {
+        w.fresh[i] = 0;
+        for (int k = 0; k < 3; k++) {
+          // v is one of the tile's own lattice points, vidx(w.t, sx, sz): read the
+          // point back without dividing. Any other value takes the general route.
+          int v = w.t->tri[i].v[k];
+          int rel = v - w.t->x * 3 - w.t->y * 3 * kStride;
+          int sz = rel >= 2 * kStride ? 2 : rel >= kStride ? 1 : 0, sx = rel - sz * kStride;
+          if (rel >= 0 && sx < 3) {
+            w.tri[i].px[k] = w.t->x * 2 + sx;
+            w.tri[i].pz[k] = w.t->y * 2 + sz;
+          } else {
+            int vz = v / kStride, vx = v % kStride;
+            w.tri[i].px[k] = vx / 3 * 2 + vx % 3;
+            w.tri[i].pz[k] = vz / 3 * 2 + vz % 3;
+          }
+        }
+      }
+    }
+  for (int sz = 0; sz < 3; sz++)
+    for (int sx = 0; sx < 3; sx++) {
+      int gx = t->x * 2 + sx, gz = t->y * 2 + sz;  // in half-tile units
+      float sum[3] = {0, 0, 0};
+      for (int dy = -1; dy <= 1; dy++)
+        for (int dx = -1; dx <= 1; dx++) {
+          bool centre = sx == 1 && sz == 1;
+          if (centre && (dx || dy)) continue;
+          if (sx == 1 && dx) continue;
+          if (sz == 1 && dy) continue;
+          if ((sx == 0 && dx > 0) || (sx == 2 && dx < 0)) continue;
+          if ((sz == 0 && dy > 0) || (sz == 2 && dy < 0)) continue;
+          NTile &w = nt[dy + 1][dx + 1];
+          if (!w.t) continue;
+          for (int i = 0; i < w.t->triCount; i++) {
+            const NTri &q = w.tri[i];
+            bool touches = (q.px[0] == gx && q.pz[0] == gz) || (q.px[1] == gx && q.pz[1] == gz) ||
+                           (q.px[2] == gx && q.pz[2] == gz);
+            if (!touches) continue;
+            TerrainTri &tri = w.t->tri[i];
+            if (!w.fresh[i]) { faceNormal(tri); w.fresh[i] = 1; }
             for (int c = 0; c < 3; c++) sum[c] += tri.faceNormal[c];
           }
         }

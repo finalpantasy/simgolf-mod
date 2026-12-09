@@ -33,6 +33,7 @@
 #include "mods/mdata.h"
 #include "mods/mods.h"
 #include "port/dialogs_frosted.h"
+#include "port/prof_sampler.h"
 #include "port/frontend_frosted.h"
 #include "port/hd_art.h"
 #include "port/host.h"
@@ -291,6 +292,7 @@ void course_switch_apply(void);
 
 void fe_world_end(int result) {
   if (getenv("SIMGOLF_COURSE_TRACE")) fprintf(stderr, "course-build %.3f\n", host_now_ms());
+  port_instr_start();
   if (g_inj && g_inj_click && g_inj_stage == 2) sdl_button(g_inj_x, g_inj_y, 0);
   g_inj = 0;
   fef_set_injecting(0);

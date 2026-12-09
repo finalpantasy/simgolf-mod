@@ -10,6 +10,7 @@
 #include <emscripten.h>
 #else
 #include "port/host.h"
+#include "port/prof_sampler.h"
 #endif
 #include <fcntl.h>
 #include <limits.h>
@@ -175,6 +176,7 @@ void win_yield(int ms) {
   js_wait_frame(ms);
   g_last_yield = port_now_ms();
 #ifndef __EMSCRIPTEN__
+  port_instr_poll();
   harness_tick();
   bridge_tick();
 #endif
