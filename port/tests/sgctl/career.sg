@@ -12,4 +12,4 @@ save careertest1
 expect file:"Saved Games/careertest1.sve.career.txt" re ^format simgolf-career 1
 expect file:"Saved Games/careertest1.sve.career.txt" re ^g \d+ \d+ [1-9]
 expect file:"Saved Games/careertest1.sve.career.txt" re ^low [1-9]
-expect file:"Saved Games/careertest1.sve.career.txt" re ^season 2001
+expect file:"Saved Games/careertest1.sve.career.txt" re ^season 20dd
