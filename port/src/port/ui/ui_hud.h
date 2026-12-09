@@ -26,6 +26,7 @@ typedef struct {
   int seen_seq;       // newest message the history has shown (the bell's dot)
   int original_bottom; // retain the native construction wheel and trays
   int last_news;      // news_seq of the last frame (a new message replaces the expanded one)
+  int rec_open;       // the Records and Hall of Fame panel (the trophy button by the bell) is out
 } UiHud;
 #define UI_HUD_INIT {0, 0, 0, -1, 0, 0}
 // density values past the three named ones: the hub variants the maintainer compares

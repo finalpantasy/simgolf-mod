@@ -1153,6 +1153,7 @@ static void rp_frame_body(int present) {
     // task-102: whose page it is and, for the player's pro before the first skill setup, the points golf will give
     // (FUN_004065c0: 10, plus 3 for each accomplishment already won in the table at 0x4c15a0)
     g_snap.ext[1] = gi;
+    career_fill_profile(gi, &g_snap.career);
     g_snap.clothing_picker = clothing_rgb_enabled();
     g_snap.clothing_mask = 0;
     for (int part=0;part<3;part++) {

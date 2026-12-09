@@ -28,6 +28,8 @@ void path_styles_save_field(int fd, int reading);
 void path_styles_loaded(void);
 void living_save_field(int fd, int reading);
 void clothing_save_field(int fd, int reading);
+void career_save_field(int fd, int reading);
+void career_loaded(void);
 #endif
 
 // The tag itself: grid_save_tag in grid.c (this file sees only the game's
@@ -45,6 +47,7 @@ int FUN_0040af70(int param_1, int param_2) {
     path_styles_save_field(SAVE_FD, SAVE_READING);
     living_save_field(SAVE_FD, SAVE_READING);
     clothing_save_field(SAVE_FD, SAVE_READING);
+    career_save_field(SAVE_FD, SAVE_READING);
 #endif
   }
   unsigned address = roster_address((unsigned)param_1);
@@ -54,6 +57,7 @@ int FUN_0040af70(int param_1, int param_2) {
       save_camera_focus();
 #ifndef __EMSCRIPTEN__
       path_styles_loaded();
+      career_loaded();
 #endif
     }
     return n;

@@ -17,6 +17,7 @@
 
 #include <stdint.h>
 #include "port/shot_readout.h"
+#include "port/golf/career_view.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -97,6 +98,7 @@ typedef struct HudSnap {
   int news_face_seq;      // seq of the message whose speaker is in HUD_ART_SPEAKER (0: none)
   int msg_n;              // history, oldest first, the last HUD_MSG_MAX messages
   HudMsg msgs[HUD_MSG_MAX];
+  CareerHud career;      // golfer careers: course records, seasons, the Hall of Fame (golf/career_game.c)
   // task-92: the player's own pro (the original's player panel, FUN_004362f0 / FUN_00436060)
   int pro_ready;          // the pro's skills are set up (golf's FUN_0040f190 gate: skill mask or any skill)
   int pro_out;            // the pro is out on the course (0x5a59f8 != -1)

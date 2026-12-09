@@ -317,6 +317,8 @@ int fix_hole_time(void);   // task-114: repairs an inflated hole 1 time total at
 int head_default_skin(int male, int rec);
 int fix_clothing_palette_on(void);
 void clothing_reset(void);   // golf/clothing_rgb.c: a new game clears the chosen clothing colors
+void career_new_game(void);   // golf/career_game.c: a new game clears the golfer careers
+void career_frame(void);      // golf/career_game.c: reads the golfers once per game tick
 uint32_t compose_golfer_palette(int slot);
 
 // task-74 (src/port/golf/skills.c): the pro's skill caps and the bad-shot loss switch.

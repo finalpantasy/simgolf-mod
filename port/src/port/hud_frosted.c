@@ -390,6 +390,7 @@ static void draw(const HdUiFrame *f, void *user) {
       g_hud.bar_open = 0;   // the build bar folds back to its button
       g_hud.msg_open = 0;   // a message read in full and the history close too (task-62)
       g_hud.hist_open = 0;
+      g_hud.rec_open = 0;
     }
   }
   ui_begin(g_ui, f->target, w, h, hud_scale(h), f->target, now);
@@ -406,12 +407,13 @@ static void draw(const HdUiFrame *f, void *user) {
     report_hud = g_hud;
     report_hud.msg_open = 0;
     report_hud.hist_open = 0;
+    report_hud.rec_open = 0;
     report_snap = s;
     report_snap.news_on = 0;
     draw_hud = &report_hud;
     draw_snap = &report_snap;
   }
-  int history_before = draw_hud->hist_open;
+  int history_before = draw_hud->hist_open || draw_hud->rec_open;
   SDL_Texture *pictures[HUD_ART_MAX];
   memcpy(pictures, g_tex, sizeof pictures);
   // The original amenity strip contains cropped interface symbols. Use the
@@ -457,7 +459,7 @@ static void draw(const HdUiFrame *f, void *user) {
   ui_end(g_ui);
   // X and row actions close after drawing the panel. Keep later layers clear
   // through that closing frame; the next frame restores their controls.
-  SDL_AtomicSet(&g_history_visible, !draw_hud->hidden && draw_hud->density == HUD_JWE && (history_before || draw_hud->hist_open));
+  SDL_AtomicSet(&g_history_visible, !draw_hud->hidden && draw_hud->density == HUD_JWE && (history_before || draw_hud->hist_open || draw_hud->rec_open));
   {   // one line when the tray tucks away or comes back, the build bar opens or folds, the HUD hides (tests read these)
     static int last_tucked = -1, last_bar = -1, last_hidden = -1;
     if (g_hud.tray_hidden != last_tucked) {
@@ -476,6 +478,11 @@ static void draw(const HdUiFrame *f, void *user) {
     if (g_hud.hist_open != last_hist) {
       fprintf(stderr, "hud: history %s\n", g_hud.hist_open ? "open" : "closed");
       last_hist = g_hud.hist_open;
+    }
+    static int last_rec = -1;
+    if (g_hud.rec_open != last_rec) {
+      fprintf(stderr, "hud: records %s\n", g_hud.rec_open ? "open" : "closed");
+      last_rec = g_hud.rec_open;
     }
     if (g_hud.hidden != last_hidden) {
       fprintf(stderr, "hud: ui %s\n", g_hud.hidden ? "hidden" : "shown");

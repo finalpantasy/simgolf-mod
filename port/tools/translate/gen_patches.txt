@@ -13,3 +13,4 @@ golf.arrival_slots.json
 golf.fast_scan.json
 golf.fast_height.json
 golf.profile_sayings.json
+golf.career.json

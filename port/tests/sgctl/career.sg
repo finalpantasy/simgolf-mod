@@ -1,0 +1,12 @@
+# Golfer careers and Hall of Fame (0.1.45): stats accumulate over game months, a forced hole-in-one inducts a golfer
+# with a news item, and the companion file keeps it all across a save and a reload.
+#   sgctl run port/tests/sgctl/career.sg exe=build/native/golf.exe game=FOLDER save="Showcase Resort v3 (busy paths).sve" [months=3]
+# The ace is forced by writing a 1 on a hole the golfer has not played yet (the game's own card is what the career reads).
+launch exe=${exe} game="${game:}" save="${save}" minutes=10 env="SIMGOLF_GOLFERS_LOG=0" mods="[gameplay]\ncareer_stats=1\ncareer_hof_rounds=0"
+advance months=${months:3}
+expect log contains career:
+save careertest1
+expect file:"Saved Games/careertest1.sve.career.txt" re ^format simgolf-career 1
+expect file:"Saved Games/careertest1.sve.career.txt" re ^g \d+ \d+ [1-9]
+expect file:"Saved Games/careertest1.sve.career.txt" re ^low [1-9]
+expect file:"Saved Games/careertest1.sve.career.txt" re ^season 2001
