@@ -149,6 +149,11 @@ static int fetch(const char *url,char **mem,size_t *mem_len,size_t max,const cha
   return fetch_progress(url,mem,mem_len,max,dest,timeout_ms,NULL);
 }
 
+// The mod browser reads the index, zips and pictures through the same code (port/modbrowser.c).
+int upd_fetch_memory(const char *url, char **mem, size_t *mem_len, size_t max, int timeout_ms) {
+  return fetch(url, mem, mem_len, max, NULL, timeout_ms);
+}
+
 
 static void app_dir(char *out, size_t n) {
   exe_path_ansi(out, (DWORD)n);

@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "mods": [
+    {
+      "id": "cheap_snack_bar",
+      "name": "Cheap snack bar",
+      "author": "finalpantasy",
+      "version": "1.0.0",
+      "description": "The Snack Bar costs a third ($5,000 instead of $15,000) and earns a little more per visit. A small sample of the data layer: it only changes table numbers, so it works with any save.",
+      "download_url": "https://raw.githubusercontent.com/finalpantasy/simgolf-mod/main/mods/index-packages/cheap_snack_bar-1.0.0.zip",
+      "sha256": "76ddb6d65b8aa15ab333daf9dbef4ac90a15ab7c3bacdc06071adb1bf5d19ead",
+      "size": 1160,
+      "min_game_version": "0.1.43",
+      "screenshot_url": ""
+    },
+    {
+      "id": "evening_light",
+      "name": "Evening light",
+      "author": "finalpantasy",
+      "version": "1.0.0",
+      "description": "Keeps the course in dusk light: turns on the optional native lighting and holds the clock at 6 pm. A sample of a mod that only sets options.",
+      "download_url": "https://raw.githubusercontent.com/finalpantasy/simgolf-mod/main/mods/index-packages/evening_light-1.0.0.zip",
+      "sha256": "38c974180743f590ddc1ec213d0c20c2004d2120716133e7bb77c8dd99e6c413",
+      "size": 621,
+      "min_game_version": "0.1.43",
+      "screenshot_url": ""
+    },
+    {
+      "id": "grumpy_golfers",
+      "name": "Grumpy golfers",
+      "author": "finalpantasy",
+      "version": "1.0.0",
+      "description": "Adds a new golfer personality, the Grump, with thoughts of its own. A sample of the data layer.",
+      "download_url": "https://raw.githubusercontent.com/finalpantasy/simgolf-mod/main/mods/index-packages/grumpy_golfers-1.0.0.zip",
+      "sha256": "bf8200db72fa7c8eed75535eb3ae1382ac04ead299eba0114fa33850e37598a8",
+      "size": 1936,
+      "min_game_version": "0.1.43",
+      "screenshot_url": ""
+    },
+    {
+      "id": "hard_times",
+      "name": "Hard times",
+      "author": "finalpantasy",
+      "version": "1.0.0",
+      "description": "A steeper difficulty curve: less money to start, bills come more often, grumpier arrivals and more fatigue on the harder levels, and debt costs twice as much.",
+      "download_url": "https://raw.githubusercontent.com/finalpantasy/simgolf-mod/main/mods/index-packages/hard_times-1.0.0.zip",
+      "sha256": "b722ecff2f38008faf305efae55e4a641df5304ecf15e278c3d96a9c91a9306a",
+      "size": 1682,
+      "min_game_version": "0.1.43",
+      "screenshot_url": ""
+    }
+  ]
+}

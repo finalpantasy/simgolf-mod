@@ -42,6 +42,13 @@ and what it saves is the same `mods/load_order.toml` modctl writes.
 - Esc closes it. With changes you have not applied it asks: Apply and close, Discard, or Keep editing.
 - A running game stands still while it is open.
 
+## Browse mods
+
+**Browse mods** (top right of the Mods screen) opens the Mod browser: a list of mods published in the index, a details
+panel with a picture, the download size and the game version it needs, and buttons to **Install**, **Update**, **Turn on or off**
+and **Uninstall**. It reads the index when it opens and has a **Refresh** button. It is disabled while the Mods screen has
+unapplied changes. Publishing is described in [Sharing a mod](SHARING.md#publishing-to-the-mod-index).
+
 ## What it shows
 
 Per mod: picture (`icon` in mod.toml, else `preview.png` in the mod folder, else a letter), name, version,

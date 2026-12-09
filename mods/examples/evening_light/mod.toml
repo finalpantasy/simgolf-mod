@@ -1,0 +1,13 @@
+id = "evening_light"
+name = "Evening light"
+version = "1.0.0"
+authors = ["SimGolf mod team"]
+description = "Keeps the course in dusk light: turns on the optional native lighting and holds the clock at 6 pm. A sample of a mod that only sets options."
+platform = "^1.0"
+game = ">=1.2.0"
+tags = ["lighting", "sample"]
+
+[settings]
+"environment.enabled" = "1"
+"environment.day_night" = "0"
+"environment.hour" = "18"

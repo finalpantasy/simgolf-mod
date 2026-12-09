@@ -44,6 +44,7 @@ fi
 cp -r mods/. "$A/mods/"
 cp mods/load_order.toml "$A/mods/load_order.toml"
 rm -rf "$A/mods/examples"
+rm -rf "$A/mods/index-packages" "$A/mods/index.json"   # the mod index and its zips live in the repo, not in the game
 mkdir -p "$A/mods-examples" && cp -r mods/examples/. "$A/mods-examples/"
 cp -r data/tables "$A/data/"
 cp data/living_club.json "$A/data/"
