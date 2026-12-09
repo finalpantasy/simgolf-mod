@@ -2,6 +2,18 @@
   "format": 1,
   "releases": [
     {
+      "version": "0.1.43",
+      "date": "2026-12-08",
+      "name": "Clothing colors and faster new courses",
+      "summary": "Golfer clothing colors, a fix for vanishing golfers, and faster new courses.",
+      "notes": [
+        "The Frosted Mint golfer profile has an any-color picker for Shirt, Pants and Hat. Choices are saved beside your save file and restored on load. Generated golfers wear a wider range of colors.",
+        "A new arrival no longer replaces a slow golfer who is still playing the course.",
+        "With Camera glide off, dragging the map follows the mouse exactly.",
+        "Starting a new course is faster."
+      ]
+    },
+    {
       "version": "0.1.42",
       "date": "2026-12-08",
       "name": "Safer course purchases",

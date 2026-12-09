@@ -18,7 +18,7 @@ it on your PC and nothing from it ever leaves your computer.
 
 [Download for Windows](https://github.com/finalpantasy/simgolf-mod/releases/latest) | [Installation help](INSTALL.md)
 
-Version **0.1.42** makes course purchases safer: if the recovery save of your current course fails, the purchase is blocked instead of replacing your layout. It keeps everything from 0.1.41, including the Steam Deck and Linux installer. See the [changelog](CHANGELOG.md) for details.
+Version **0.1.43** adds a full RGB clothing picker for golfers, stops new arrivals from replacing golfers still on the course, and starts new courses faster. It keeps everything from 0.1.42, including safer course purchases. See the [changelog](CHANGELOG.md) for details.
 
 ## New features and improvements over vanilla
 

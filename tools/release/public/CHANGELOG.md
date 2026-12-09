@@ -1,3 +1,13 @@
+## 0.1.43 - 2026-12-08
+
+Golfer clothing colors, a fix for vanishing golfers, and faster new courses.
+
+- On the Frosted Mint golfer profile, Shirt, Pants and Hat now have an "any color" picker with a color square, hue bar and Red, Green and Blue sliders. Folds and highlights keep their shading. Your choices are saved beside the save file (a .sve.clothing.txt file) and come back when you load it. Newly generated golfers also wear a wider range of shirt and pants colors. Settings under [appearance] in mods.ini: rgb_picker=0 hides the picker, golfer_variety=0 brings back the original ten outfits.
+- A new arrival no longer replaces a slow golfer who is still playing the course. This was a bug in the original game. [fixes] arrival_slots=0 restores the original behavior.
+- With Camera glide off, dragging the map now follows the mouse exactly and stops when you let go.
+- Starting a new course is faster: the first tick of a new Sandbox game dropped from about 620 ms to about 370 ms in our test.
+- Developer tools: SIMGOLF_PROF writes a profile of the game thread, and sgctl newgame reports how many milliseconds the course took to become ready.
+
 ## 0.1.42 - 2026-12-08
 
 Safer course purchases.
